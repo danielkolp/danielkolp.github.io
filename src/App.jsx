@@ -8,6 +8,7 @@ import About from './components/About'
 import Footer from './components/Footer'
 import ProjectPage from './components/ProjectPage'
 import AboutPage from './components/AboutPage'
+import Seo from './components/Seo'
 
 function ScrollToHash() {
   const location = useLocation()
@@ -34,18 +35,19 @@ function ScrollToHash() {
 
 function HomePage() {
   return (
-    <>
+    <main>
       <Hero />
       <Features />
       <FeaturedWork />
       <About />
-    </>
+    </main>
   )
 }
 
 function App() {
   return (
     <Router>
+      <Seo />
       <ScrollToHash />
       <Header />
       <Routes>

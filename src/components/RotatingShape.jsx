@@ -10,7 +10,6 @@ import {
   AmbientLight,
   DirectionalLight,
   HemisphereLight,
-  Fog,
   Color,
   Group,
 } from 'three'
@@ -89,7 +88,7 @@ export default function RotatingShape({ className = '' }) {
     scene.add(dir)
 
     let raf = null
-    let start = performance.now()
+    const start = performance.now()
 
     function onResize() {
       const w = mount.clientWidth
@@ -135,7 +134,7 @@ export default function RotatingShape({ className = '' }) {
       renderer.dispose()
       try {
         mount.removeChild(renderer.domElement)
-      } catch (e) {
+      } catch {
         // ignore
       }
     }

@@ -20,7 +20,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0a0a0ac7] backdrop-blur-[18px]">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-8 px-8 py-5 max-md:px-4">
         <Link to="/" className="inline-flex items-center">
-          <img src={logo} alt="Daniel Kolpakov logo" className="h-8 w-auto object-contain invert" />
+          <img src={logo} alt="Daniel Kolpakov portfolio logo" className="h-8 w-auto object-contain invert" decoding="async" />
         </Link>
 
         <nav className="flex flex-1 items-center justify-center gap-8 max-md:hidden">

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
-import ParticleSphere from './ParticleSphere'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import AnimatedGradient from './AnimatedGradient'
+
+const ParticleSphere = lazy(() => import('./ParticleSphere'))
 
 const primaryButtonClass =
   'inline-flex items-center justify-center border border-transparent bg-[#ff6a00] px-5 py-4 text-[0.8rem] uppercase tracking-[0.14em] text-[#0a0a0a] shadow-[0_10px_28px_rgba(255,106,0,0.18)] transition duration-200 hover:-translate-y-px hover:bg-[#ff7b1b] hover:shadow-[0_12px_32px_rgba(255,106,0,0.24)]'
@@ -10,12 +11,11 @@ const secondaryButtonClass =
 
 export default function Hero() {
   const [showSphere, setShowSphere] = useState(() => (typeof window === 'undefined' ? true : window.innerWidth > 767))
+  const [shouldLoadSphere, setShouldLoadSphere] = useState(false)
 
   useEffect(() => {
     const mobileQuery = window.matchMedia('(max-width: 767px)')
     const onQueryChange = (event) => setShowSphere(!event.matches)
-
-    setShowSphere(!mobileQuery.matches)
 
     if (mobileQuery.addEventListener) {
       mobileQuery.addEventListener('change', onQueryChange)
@@ -26,15 +26,25 @@ export default function Hero() {
     return () => mobileQuery.removeListener(onQueryChange)
   }, [])
 
+  useEffect(() => {
+    if (!showSphere) return
+
+    const scheduleLoad = window.requestIdleCallback ?? ((callback) => window.setTimeout(callback, 180))
+    const cancelLoad = window.cancelIdleCallback ?? window.clearTimeout
+    const handle = scheduleLoad(() => setShouldLoadSphere(true))
+
+    return () => cancelLoad(handle)
+  }, [showSphere])
+
   return (
     <section className="mx-auto grid max-w-[1400px] grid-cols-2 items-center gap-16 px-8 py-24 max-[1100px]:grid-cols-1 max-md:px-4 max-md:py-16">
       <div className="text-left">
         <p className="mb-6 text-[0.74rem] uppercase tracking-[0.18em] text-[#f5f1e8b8]">
-          DEVELOPER, BUILDER, PROBLEM SOLVER.
+          VANCOUVER WEB DEVELOPER / NEW MEDIA DESIGNER
         </p>
 
         <h1 className="mb-7 max-w-[15ch] font-serif text-[clamp(3rem,5vw,4.8rem)] font-normal leading-[0.98] max-md:max-w-none max-md:text-[clamp(2.55rem,12vw,3.3rem)]">
-          I build interactive experiences that make the web{' '}
+          I build React websites, AI tools, and interactive experiences that make the web{' '}
           <AnimatedGradient className="inline-block translate-y-[0.04em] italic leading-[0.96]">
             feel alive
           </AnimatedGradient>
@@ -42,7 +52,7 @@ export default function Hero() {
         </h1>
 
         <p className="mb-8 max-w-[34rem] text-[1.03rem] leading-[1.8] text-[#f5f1e8b8]">
-          I combine code, design and AI to build things that are useful, playful and a little unexpected.
+          I&apos;m a Vancouver-based creative developer focused on React, UX/UI, creative coding, Three.js, and AI-integrated web projects.
         </p>
 
         <div className="flex flex-wrap gap-4 max-md:flex-col max-md:items-start">
@@ -71,7 +81,11 @@ export default function Hero() {
               style={{ background: 'radial-gradient(ellipse at center, rgba(255,106,0,0.055), rgba(10,10,10,0) 76%)' }}
             />
             <div className="relative z-[1] h-[620px] w-[118%] -ml-[9%] overflow-visible max-[1100px]:h-[560px] max-[1100px]:w-[110%] max-[1100px]:-ml-[5%] max-md:h-[450px] max-md:w-[106%] max-md:-ml-[3%]">
-              <ParticleSphere />
+              {shouldLoadSphere ? (
+                <Suspense fallback={null}>
+                  <ParticleSphere />
+                </Suspense>
+              ) : null}
             </div>
           </div>
 

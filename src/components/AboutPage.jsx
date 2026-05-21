@@ -36,19 +36,6 @@ const sectionEyebrowClass = 'mb-4 text-[0.74rem] uppercase tracking-[0.16em] tex
 const actionLinkClass =
   'relative inline-flex w-fit items-center gap-2 pb-1 text-[0.78rem] uppercase tracking-[0.14em] text-[#f5f1e8] after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-[0.2] after:bg-[linear-gradient(90deg,#ff6a00,#00b7ff)] after:transition-transform after:duration-200 hover:after:scale-x-100'
 
-function LetterIcon({ children, className = '' }) {
-  return (
-    <span
-      className={`grid h-20 w-20 shrink-0 place-items-center border border-white/15 bg-white/[0.04] font-serif text-[1.16rem] leading-none text-[#f5f1e8] transition-[color,transform,filter,border-color] duration-500 will-change-transform [transform-style:preserve-3d] group-hover:[transform:perspective(700px)_rotateX(16deg)_rotateY(-18deg)_rotateZ(5deg)_scale(1.08)] group-hover:drop-shadow-[0_12px_20px_rgba(255,106,0,0.24)] max-md:h-10 max-md:w-10 max-md:text-[0.72rem] ${className}`}
-      aria-hidden="true"
-    >
-      {children}
-    </span>
-  )
-}
-
-
-
 const aboutMeParagraphs = [
   "I enjoy building things that feel alive, but I care just as much about the fundamentals that make an experience reliable. For me, creative work still needs structure, clarity, and purpose in every decision.",
   "I studied New Media Design and Web Development at BCIT, and I spend a lot of time experimenting with motion, 3D systems, and AI-driven tools. That blend of technical depth and visual thinking is where I do my best work.",
@@ -90,17 +77,6 @@ const workPrinciples = [
     signals: ['Cut anything useless', 'Every detail earns its place', 'Performance is a feature'],
   },
 ]
-function VisualPlaceholder({ label, className }) {
-  return (
-    <div className={`relative grid overflow-hidden border border-white/10 bg-white/[0.012] ${className}`}>
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(255,106,0,0.12),transparent_28%),radial-gradient(circle_at_80%_75%,rgba(0,183,255,0.08),transparent_30%)]" />
-      <div className="pointer-events-none absolute left-0 top-0 h-px w-[145%] origin-top-left rotate-[31deg] bg-white/10" />
-      <div className="pointer-events-none absolute left-0 bottom-0 h-px w-[145%] origin-bottom-left -rotate-[31deg] bg-white/10" />
-      <p className="z-[1] m-0 place-self-center text-[0.78rem] uppercase tracking-[0.16em] text-[#f5f1e8b8]">{label}</p>
-    </div>
-  )
-}
-
 export default function AboutPage() {
   const toolCardRefs = useRef([])
 
@@ -175,8 +151,8 @@ export default function AboutPage() {
           </h1>
 
           <p className="mb-8 max-w-[38rem] text-[1.05rem] leading-[1.9] text-[#f5f1e8b8]">
-            I&apos;m Daniel, a Vancouver-based creative developer studying New Media Design and Web Development at BCIT. I build interactive websites, AI tools, 3D experiments,
-            and music-driven visuals with a focus on clean design and personality.
+            I&apos;m Daniel, a Vancouver-based web developer and new media designer studying New Media Design and Web Development at BCIT. I build React websites, AI tools, 3D experiments,
+            and music-driven visuals with a focus on clear UX, clean design, and personality.
           </p>
 
           <Link to="/#work" className={actionLinkClass}>
@@ -187,7 +163,8 @@ export default function AboutPage() {
         <div className="relative min-h-[360px] overflow-hidden border border-white/10 bg-white/[0.012] max-md:min-h-[280px]">
           <img
             src={danielPortrait}
-            alt="Daniel portrait"
+            alt="Portrait of Daniel Kolpakov, Vancouver web developer and new media designer"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(255,106,0,0.12),transparent_28%),radial-gradient(circle_at_80%_75%,rgba(0,183,255,0.08),transparent_30%)]" />
@@ -204,11 +181,11 @@ export default function AboutPage() {
           </p>
 
           <p className="mb-6 max-w-[40rem] text-[1.06rem] leading-[1.95] text-[#f5f1e8b8]">
-            Structure is the difference between a cool idea and a finished product. It&apos;s about making sure every single detail and decision you make while building a product is a concious choice that serves the experience. 
+            Structure is the difference between a cool idea and a finished product. It&apos;s about making sure every single detail and decision you make while building a product is a conscious choice that serves the experience.
           </p>
 
           <p className="mb-8 max-w-[40rem] text-[1.06rem] leading-[1.95] text-[#f5f1e8b8]">
-            I aim to deliver quality work that has a human touch, and collaborate with likeminded people who aim to build something that solves problems in a creative way.
+            I aim to deliver quality work that has a human touch, and collaborate with like-minded people who want to solve problems in a creative way.
           </p>
 
           <div className="grid max-w-[560px] grid-cols-2 border border-white/10 max-md:grid-cols-1">
@@ -241,21 +218,18 @@ export default function AboutPage() {
         <p className={sectionEyebrowClass}>TOOLS I USE</p>
 
         <div className="grid grid-cols-4 gap-4 max-[1100px]:grid-cols-2 max-md:grid-cols-2 max-md:gap-2">
-          {tools.map(({ name, Icon, fallback }, index) => (
+          {tools.map(({ name, Icon }, index) => (
             <article
+              key={name}
               ref={(element) => {
                 toolCardRefs.current[index] = element
               }}
               className="group relative flex min-h-[170px] items-center justify-center overflow-visible border border-white/10 bg-white/[0.012] p-5 transition duration-300 hover:border-[#ff6a0057] hover:bg-[#ff6a000a] max-md:min-h-[92px] max-md:p-2.5"
             >
-              {Icon ? (
-                <Icon
-                  className="h-20 w-20 text-[#f5f1e8] transition-[color,transform,filter] duration-500 will-change-transform [transform-style:preserve-3d] group-hover:text-[#ff6a00] group-hover:[transform:perspective(700px)_rotateX(16deg)_rotateY(-18deg)_rotateZ(5deg)_scale(1.08)] group-hover:drop-shadow-[0_12px_20px_rgba(255,106,0,0.24)] max-md:h-10 max-md:w-10"
-                  aria-hidden="true"
-                />
-              ) : (
-                <LetterIcon className="group-hover:border-[#ff6a00] group-hover:text-[#ff6a00]">{fallback}</LetterIcon>
-              )}
+              <Icon
+                className="h-20 w-20 text-[#f5f1e8] transition-[color,transform,filter] duration-500 will-change-transform [transform-style:preserve-3d] group-hover:text-[#ff6a00] group-hover:[transform:perspective(700px)_rotateX(16deg)_rotateY(-18deg)_rotateZ(5deg)_scale(1.08)] group-hover:drop-shadow-[0_12px_20px_rgba(255,106,0,0.24)] max-md:h-10 max-md:w-10"
+                aria-hidden="true"
+              />
               <p className="pointer-events-none absolute bottom-4 left-5 right-5 m-0 translate-y-1 text-left text-[0.95rem] uppercase leading-[1.5] text-[#f5f1e8d9] opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 max-md:bottom-2 max-md:left-2.5 max-md:right-2.5 max-md:translate-y-0 max-md:text-[0.56rem] max-md:leading-[1.3] max-md:opacity-100">
                 {name}
               </p>

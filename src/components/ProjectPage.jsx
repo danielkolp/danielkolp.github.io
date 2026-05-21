@@ -23,10 +23,31 @@ function getOrderedTextFields(item) {
     .map(([, value]) => value)
 }
 
-function ZoomableProjectImage({ src, alt, className, onOpen }) {
+function getProjectImageAlt(project, context, index) {
+  const baseDescription = project.description || project.subtitle || `${project.title} project`
+
+  if (context === 'gallery') {
+    return `${project.title} project screenshot ${index + 1}: ${baseDescription}`
+  }
+
+  if (context === 'detail') {
+    return `${project.title} detailed project screenshot: ${baseDescription}`
+  }
+
+  return `${project.title} project preview: ${baseDescription}`
+}
+
+function ZoomableProjectImage({ src, alt, className, onOpen, loading = 'lazy', fetchPriority }) {
   return (
     <button type="button" className={zoomableImageClass} onClick={() => onOpen(src, alt)} aria-label={`Open ${alt} image preview`}>
-      <img src={src} alt={alt} className={`${className} transition duration-200 group-hover/image:scale-[1.02]`} />
+      <img
+        src={src}
+        alt={alt}
+        className={`${className} transition duration-200 group-hover/image:scale-[1.02]`}
+        loading={loading}
+        decoding="async"
+        fetchPriority={fetchPriority}
+      />
       <span className="pointer-events-none absolute right-4 top-4 grid h-10 w-10 place-items-center border border-white/15 bg-black/45 text-[#f5f1e8] opacity-0 backdrop-blur-sm transition duration-200 group-hover/image:opacity-100 group-focus-visible/image:opacity-100">
         <MdZoomIn className="h-5 w-5" aria-hidden="true" />
       </span>
@@ -110,7 +131,7 @@ export default function ProjectPage() {
   }
 
   return (
-    <div className="w-full">
+    <main className="w-full">
       <section className="mx-auto grid max-w-[1400px] grid-cols-2 items-center gap-12 border-b border-white/10 px-8 py-20 max-[1100px]:grid-cols-1 max-md:px-4 max-md:py-16">
         <div>
           <p className={`mb-4 ${labelClass}`}>{currentProject.year}</p>
@@ -133,9 +154,11 @@ export default function ProjectPage() {
           {currentProject.image ? (
             <ZoomableProjectImage
               src={currentProject.image}
-              alt={`${currentProject.title} preview`}
+              alt={getProjectImageAlt(currentProject, 'preview')}
               className="h-full w-full object-cover"
               onOpen={openImagePreview}
+              loading="eager"
+              fetchPriority="high"
             />
           ) : (
             currentProject.id
@@ -164,7 +187,7 @@ export default function ProjectPage() {
               {currentProject.detailImage ? (
                 <ZoomableProjectImage
                   src={currentProject.detailImage}
-                  alt={`${currentProject.title} detail`}
+                  alt={getProjectImageAlt(currentProject, 'detail')}
                   className="h-full w-full object-cover"
                   onOpen={openImagePreview}
                 />
@@ -234,7 +257,7 @@ export default function ProjectPage() {
                     <div key={`gallery-${index}`} className="min-h-[220px] overflow-hidden border border-white/10 bg-black max-md:min-h-[260px]">
                       <ZoomableProjectImage
                         src={src}
-                        alt={`${currentProject.title} gallery ${index + 1}`}
+                        alt={getProjectImageAlt(currentProject, 'gallery', index)}
                         className="h-full w-full object-cover"
                         onOpen={openImagePreview}
                       />
@@ -342,7 +365,13 @@ export default function ProjectPage() {
                 <article className="h-full border border-white/10 bg-white/[0.015] p-6 transition duration-200 hover:-translate-y-0.5 hover:border-[#ff6a0057] hover:bg-[#ff6a000d]">
                   <div className="mb-5 grid min-h-[220px] place-items-center border border-white/10 bg-[radial-gradient(circle_at_center,rgba(255,106,0,0.12),rgba(255,255,255,0.02)_68%)] font-serif text-[2rem] text-[#f5f1e8b8]">
                     {project.image ? (
-                      <img src={project.image} alt={`${project.title} preview`} className="h-full w-full object-cover" />
+                      <img
+                        src={project.image}
+                        alt={getProjectImageAlt(project, 'preview')}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                      />
                     ) : (
                       project.id
                     )}
@@ -357,6 +386,6 @@ export default function ProjectPage() {
       </section>
 
       {activeImage ? <ImagePreviewDialog image={activeImage} onClose={() => setActiveImage(null)} /> : null}
-    </div>
+    </main>
   )
 }

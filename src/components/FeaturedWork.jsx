@@ -23,6 +23,7 @@ const constructionCardClass =
 function BentoProjectCard({ project, featured = false }) {
   const isUnderConstruction = project.underConstruction === true
   const bentoSizeClass = bentoSizeByType[featured ? 'featured' : project.size ?? 'small'] ?? ''
+  const imageAlt = `${project.title} project preview: ${project.description}`
 
   if (isUnderConstruction) {
     return (
@@ -67,10 +68,16 @@ function BentoProjectCard({ project, featured = false }) {
   }
 
   return (
-    <Link to={`/project/${project.id}`} className={`${cardClass} ${bentoSizeClass}`}>
+    <Link to={`/project/${project.id}`} className={`${cardClass} ${bentoSizeClass}`} aria-label={`View ${project.title} project`}>
       <div className="absolute inset-0">
         {project.image ? (
-          <img src={project.image} alt={`${project.title} preview`} className="h-full w-full object-cover" />
+          <img
+            src={project.image}
+            alt={imageAlt}
+            className="h-full w-full object-cover"
+            loading="lazy"
+            decoding="async"
+          />
         ) : (
           <Grainient
             timeSpeed={featured ? 0.2 : 0.22}

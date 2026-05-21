@@ -27,7 +27,7 @@ export default function Footer() {
               d.
             </Link>
             <p className="mb-6 max-w-[24ch] text-[#f5f1e8b8] leading-[1.8]">
-              Building things on the web that are useful, beautiful and a little unexpected.
+              Vancouver-based web developer building React, AI, 3D, and interactive UX projects.
             </p>
             <ul className="m-0 grid list-none gap-3 p-0 text-[#f5f1e8b8]">
               <li><Link to="/#work" className="transition-colors duration-200 hover:text-[#f5f1e8]">Work</Link></li>

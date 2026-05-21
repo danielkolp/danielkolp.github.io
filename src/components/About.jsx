@@ -8,7 +8,7 @@ export default function About() {
     'React / Next.js',
     'Three.js / WebGL',
     'GSAP / motion',
-    'OpenAI API',
+    'AI integration',
     'Web Audio API',
     'Figma / Adobe tools',
   ]
@@ -20,13 +20,13 @@ export default function About() {
           <p className="mb-3 text-[0.74rem] uppercase tracking-[0.16em] text-[#f5f1e8b8]">ABOUT ME</p>
 
           <h2 className="mb-5 font-serif text-[2.8rem] font-normal leading-[1.08] max-md:text-[2.25rem]">
-            I’m not interested in normal
+            I&apos;m not interested in normal
             <br />
-            I’m interested in building <span className="italic text-[#ff6a00]">better.</span>
+            I&apos;m interested in building <span className="italic text-[#ff6a00]">better.</span>
           </h2>
 
           <p className="mb-7 max-w-[36rem] text-[1rem] leading-[1.85] text-[#f5f1e8b8]">
-            I&apos;m Daniel, a Vancouver-based developer and designer who graduated from BCIT&apos;s New Media Design and Web Development program. I enjoy doing weird experiments on the web and building things that you need.
+            I&apos;m Daniel, a Vancouver-based web developer and new media designer who graduated from BCIT&apos;s New Media Design and Web Development program. I build React interfaces, creative coding experiments, AI-integrated tools, and interactive web experiences with a focus on clear UX.
           </p>
 
           <Link to="/about" className={actionLinkClass}>
