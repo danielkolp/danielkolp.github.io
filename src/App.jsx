@@ -76,7 +76,9 @@ function AnimatedRoutes() {
 // without the site header, footer, or scroll progress bar around it.
 function SiteChrome() {
   const location = useLocation()
-  const standalone = location.pathname === '/resume'
+  // GitHub Pages serves the prerendered /resume/ shell for direct hits, which
+  // lands here with a trailing slash react-router itself never produces.
+  const standalone = location.pathname.replace(/\/$/, '') === '/resume'
 
   return (
     <>
