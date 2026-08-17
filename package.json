@@ -8,11 +8,16 @@
     "build": "vite build",
     "postbuild": "node scripts/postbuild-seo.cjs",
     "lint": "eslint .",
+    "check:resume": "node scripts/check-resume-claims.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@paper-design/shaders-react": "^0.0.80",
     "matter-js": "^0.20.0",
+    "motion": "^12.43.0",
     "ogl": "^1.0.11",
+    "pdfjs-dist": "^6.2.108",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-icons": "^5.6.0",
@@ -29,6 +34,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.5.0",
+    "playwright": "^1.61.0",
     "postcss": "^8.5.10",
     "tailwindcss": "^3.4.17",
     "vite": "^8.0.10"

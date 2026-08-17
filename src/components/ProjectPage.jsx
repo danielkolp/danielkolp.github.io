@@ -1,15 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useParams, Link } from 'react-router-dom'
+import { useReducedMotion } from 'motion/react'
 import { projectsData } from '../data/projects'
-import { MdClose, MdConstruction, MdZoomIn } from 'react-icons/md'
-import Grainient from './Granient'
+import { MdClose, MdZoomIn } from 'react-icons/md'
 
-const labelClass = 'text-[0.74rem] uppercase tracking-[0.16em] text-[#f5f1e8b8]'
-const surfaceClass = 'border border-white/10 bg-white/[0.015]'
-const imagePlaceholderClass =
-  'grid min-h-[320px] place-items-center border border-white/10 bg-[radial-gradient(circle_at_center,rgba(255,106,0,0.12),rgba(255,255,255,0.02)_68%)] font-serif text-[3rem] text-[#f5f1e8b8]'
 const zoomableImageClass =
-  'group/image relative block h-full w-full cursor-zoom-in overflow-hidden bg-transparent p-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6a00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]'
+  'group/image relative block h-full w-full cursor-zoom-in overflow-hidden border-0 bg-transparent p-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-site'
 const textFieldPattern = /^text\d*$/
 
 function getOrderedTextFields(item) {
@@ -37,18 +34,26 @@ function getProjectImageAlt(project, context, index) {
   return `${project.title} project preview: ${baseDescription}`
 }
 
+// Only the two Blender clips carry a real title; the rest of the gallery is
+// bare image imports. This used to fall back to "<Project> interface view 1",
+// which put the project's own name under three images in a row on a page whose
+// h1 is that name, and described nothing. No title now means no caption.
+function getGalleryCaption(item) {
+  return typeof item === 'object' && item?.title ? item.title : null
+}
+
 function ZoomableProjectImage({ src, alt, className, onOpen, loading = 'lazy', fetchPriority }) {
   return (
     <button type="button" className={zoomableImageClass} onClick={() => onOpen(src, alt)} aria-label={`Open ${alt} image preview`}>
       <img
         src={src}
         alt={alt}
-        className={`${className} transition duration-200 group-hover/image:scale-[1.02]`}
+        className={`${className} motion-safe:transition motion-safe:duration-200 motion-safe:group-hover/image:scale-[1.02]`}
         loading={loading}
         decoding="async"
         fetchPriority={fetchPriority}
       />
-      <span className="pointer-events-none absolute right-4 top-4 grid h-10 w-10 place-items-center border border-white/15 bg-black/45 text-[#f5f1e8] opacity-0 backdrop-blur-sm transition duration-200 group-hover/image:opacity-100 group-focus-visible/image:opacity-100">
+      <span className="pointer-events-none absolute right-4 top-4 grid h-10 w-10 place-items-center border border-white/15 bg-black/45 text-[#f5f1e8] opacity-0 backdrop-blur-sm motion-safe:transition motion-safe:duration-200 group-hover/image:opacity-100 group-focus-visible/image:opacity-100">
         <MdZoomIn className="h-5 w-5" aria-hidden="true" />
       </span>
     </button>
@@ -56,30 +61,72 @@ function ZoomableProjectImage({ src, alt, className, onOpen, loading = 'lazy', f
 }
 
 function ImagePreviewDialog({ image, onClose }) {
+  const dialogRef = useRef(null)
+  const closeButtonRef = useRef(null)
+
   useEffect(() => {
+    const previouslyFocused = document.activeElement
+
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') {
+        onClose()
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const dialog = dialogRef.current
+      if (!dialog) return
+
+      const focusableElements = Array.from(
+        dialog.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      )
+
+      if (!focusableElements.length) {
+        event.preventDefault()
+        return
+      }
+
+      const first = focusableElements[0]
+      const last = focusableElements[focusableElements.length - 1]
+      const activeElement = document.activeElement
+
+      if (event.shiftKey && (activeElement === first || !dialog.contains(activeElement))) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (activeElement === last || !dialog.contains(activeElement))) {
+        event.preventDefault()
+        first.focus()
+      }
     }
 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     document.addEventListener('keydown', onKeyDown)
+    closeButtonRef.current?.focus()
 
     return () => {
       document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', onKeyDown)
+      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
+        previouslyFocused.focus()
+      }
     }
   }, [onClose])
 
-  return (
+  const dialog = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#050505]/95 p-4 backdrop-blur-sm"
+      ref={dialogRef}
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-[#050505]/95 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={`${image.alt} enlarged preview`}
       onClick={onClose}
     >
       <button
+        ref={closeButtonRef}
         type="button"
         className="absolute right-5 top-5 grid h-11 w-11 place-items-center border border-white/15 bg-white/[0.04] text-[#f5f1e8] transition duration-200 hover:border-[#ff6a0057] hover:bg-[#ff6a0014] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6a00]"
         onClick={onClose}
@@ -96,10 +143,14 @@ function ImagePreviewDialog({ image, onClose }) {
       </figure>
     </div>
   )
+
+  if (typeof document === 'undefined') return null
+  return createPortal(dialog, document.body)
 }
 
 export default function ProjectPage() {
   const [activeImage, setActiveImage] = useState(null)
+  const shouldReduceMotion = useReducedMotion()
   const { id } = useParams()
   const paramId = id ?? ''
 
@@ -119,7 +170,27 @@ export default function ProjectPage() {
 
   if (!currentProject) {
     // try to find by matching id values as a last resort
-    currentProject = Object.values(projectsData).find((p) => p.id === paramId || p.id === String(Number(paramId))) || projectsData['01']
+    currentProject = Object.values(projectsData).find((p) => p.id === paramId || p.id === String(Number(paramId))) ?? null
+  }
+
+  // An unknown id used to fall through to project '01', so /project/99 quietly
+  // served Graffiti Game under the wrong URL. It says so instead.
+  if (!currentProject) {
+    return (
+      <main className="w-full">
+        <section className="editorial-section border-t-0">
+          <div className="page-shell">
+            <p className="editorial-kicker m-0">Not found</p>
+            <h1 className="m-0 mt-6 max-w-[16ch] font-serif text-[clamp(2.6rem,7vw,6rem)] font-normal leading-[0.9] tracking-[-0.04em]">
+              There is no project at this address.
+            </h1>
+            <Link to="/#work" className="editorial-link mt-9">
+              See the work <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+        </section>
+      </main>
+    )
   }
 
   const otherProjects = Object.values(projectsData)
@@ -130,258 +201,357 @@ export default function ProjectPage() {
     setActiveImage({ src, alt })
   }
 
+  const overviewParagraphs = currentProject.overviewParagraphs?.length
+    ? currentProject.overviewParagraphs
+    : [
+        currentProject.fullDescription,
+        currentProject.details
+          ?.slice(0, 2)
+          .map((detail) => detail.text)
+          .filter(Boolean)
+          .join(' '),
+      ].filter(Boolean)
+
   return (
     <main className="w-full">
-      <section className="mx-auto grid max-w-[1400px] grid-cols-2 items-center gap-12 border-b border-white/10 px-8 py-20 max-[1100px]:grid-cols-1 max-md:px-4 max-md:py-16">
-        <div>
-          <p className={`mb-4 ${labelClass}`}>{currentProject.year}</p>
-          <h1 className="mb-4 font-serif text-[clamp(3rem,5vw,4.6rem)] font-normal leading-[0.98]">{currentProject.title}</h1>
-          <p className="mb-6 max-w-[42rem] text-[1.08rem] leading-[1.8] text-[#f5f1e8b8]">{currentProject.subtitle}</p>
+      <section className="editorial-section border-t-0">
+        <div className="page-shell">
+          <header className="editorial-grid items-end gap-y-8">
+            <div className="reveal col-span-full flex items-center justify-between gap-6 rule-page-b pb-4">
+              <p className="editorial-kicker m-0">Case study</p>
+              {/* "No. 06" numbered the project by its data key, which is not
+                  the order anything is presented in — the front page runs
+                  05, 06, 02, 01. The year is the fact worth carrying. */}
+              <p className="editorial-folio m-0">{currentProject.year}</p>
+            </div>
 
-          <div className="flex flex-wrap gap-3">
-            {currentProject.technologies.map((tech) => (
-              <span
-                key={tech}
-                className="border border-white/10 bg-white/[0.02] px-3 py-2 text-[0.72rem] uppercase tracking-[0.14em]"
-              >
-                {tech}
-              </span>
-            ))}
+            <h1 className="reveal col-span-12 m-0 max-w-[10ch] font-serif text-[clamp(4.25rem,11vw,10.5rem)] font-normal leading-[0.82] tracking-[-0.045em] lg:col-span-8">
+              {currentProject.title}
+            </h1>
+
+            <p
+              className="editorial-lede reveal col-span-12 m-0 max-w-[34rem] lg:col-span-4 lg:pb-2"
+              style={{ '--reveal-delay': '80ms' }}
+            >
+              {currentProject.subtitle}
+            </p>
+          </header>
+
+          <figure
+            className="editorial-figure reveal mt-[clamp(3rem,7vw,6rem)]"
+            style={{ '--reveal-delay': '120ms' }}
+          >
+            <div className="aspect-[16/9] overflow-hidden bg-raised/40">
+              {currentProject.image ? (
+                <ZoomableProjectImage
+                  src={currentProject.image}
+                  alt={getProjectImageAlt(currentProject, 'preview')}
+                  className="h-full w-full object-contain"
+                  onOpen={openImagePreview}
+                  loading="eager"
+                  fetchPriority="high"
+                />
+              ) : (
+                <div className="grid h-full place-items-center font-serif text-[clamp(3rem,9vw,8rem)] text-muted">
+                  {currentProject.id}
+                </div>
+              )}
+            </div>
+            {/* "Fig. 01 — <Project> — primary interface" sat here, directly
+                under an h1 carrying the same project name. The image is the
+                first thing on the page; it does not need to be introduced. */}
+          </figure>
+        </div>
+      </section>
+
+      <section className="border-y border-line" aria-label="Project details and links">
+        <div className="page-shell">
+          <div className="editorial-meta grid lg:grid-cols-[1.15fr_0.55fr_1.6fr_1fr]">
+            <dl className="m-0 grid content-start gap-2 border-b border-line py-5 lg:border-b-0 lg:border-r lg:pr-6">
+              <dt className="editorial-kicker">Role</dt>
+              <dd className="m-0 text-[0.98rem] leading-[1.5]">{currentProject.role}</dd>
+            </dl>
+
+            <dl className="m-0 grid content-start gap-2 border-b border-line py-5 lg:border-b-0 lg:border-r lg:px-6">
+              <dt className="editorial-kicker">Year</dt>
+              <dd className="m-0 text-[0.98rem] leading-[1.5]">{currentProject.year}</dd>
+            </dl>
+
+            <dl className="m-0 grid content-start gap-2 border-b border-line py-5 lg:border-b-0 lg:border-r lg:px-6">
+              <dt className="editorial-kicker">Technologies</dt>
+              <dd className="m-0 text-[0.92rem] leading-[1.6] text-secondary">
+                {currentProject.technologies.join(' / ')}
+              </dd>
+            </dl>
+
+            <nav className="flex flex-col items-start justify-center gap-3 py-5 lg:pl-6" aria-label="Project links">
+              {currentProject.link && currentProject.link !== '#' ? (
+                <a href={currentProject.link} className="editorial-link">
+                  Visit project <span aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                <span className="editorial-kicker">In progress</span>
+              )}
+
+              {currentProject.figmaLink ? (
+                <a
+                  href={currentProject.figmaLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="editorial-link"
+                >
+                  Figma screens <span aria-hidden="true">↗</span>
+                </a>
+              ) : null}
+            </nav>
           </div>
         </div>
+      </section>
 
-        <div className={imagePlaceholderClass}>
-          {currentProject.image ? (
-            <ZoomableProjectImage
-              src={currentProject.image}
-              alt={getProjectImageAlt(currentProject, 'preview')}
-              className="h-full w-full object-cover"
-              onOpen={openImagePreview}
-              loading="eager"
-              fetchPriority="high"
-            />
-          ) : (
-            currentProject.id
-          )}
+      <section className="editorial-section">
+        <div className="page-shell">
+          <div className="editorial-grid items-start">
+            <header className="reveal col-span-12 grid content-start gap-3 lg:col-span-3">
+              <h2 className="editorial-kicker m-0">Overview</h2>
+            </header>
+
+            <div
+              className="reveal col-span-12 grid gap-7 lg:col-span-8 lg:col-start-5"
+              style={{ '--reveal-delay': '70ms' }}
+            >
+              {overviewParagraphs.map((paragraph, index) => (
+                <p
+                  key={paragraph}
+                  className={index === 0 ? 'editorial-lede m-0 font-serif' : 'editorial-copy m-0 text-secondary'}
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1400px] px-8 py-16 max-md:px-4 max-md:py-12">
-        <div className="grid gap-6">
-          <h2 className="m-0 text-[0.76rem] uppercase tracking-[0.18em] text-[#f5f1e8b8]">OVERVIEW</h2>
-          {(currentProject.overviewParagraphs || [
-            currentProject.fullDescription,
-            `${currentProject.details[0].text} ${currentProject.details[1].text}`,
-          ]).map((paragraph) => (
-            <p key={paragraph} className="m-0 max-w-[58rem] text-[1.08rem] leading-[2] text-[#f5f1e8b8]">
-              {paragraph}
+      <section className="editorial-section">
+        <div className="page-shell">
+          <header className="editorial-grid reveal items-end">
+            {/* The lede here read "The decisions, constraints, and iterations
+                behind the finished work." on all four case studies — it names
+                no project, no decision, and no constraint, and it would fit
+                under any case study ever written. The notes below it are the
+                specifics, so the placeholder is gone rather than replaced. */}
+            <div className="col-span-12 grid content-start gap-3 lg:col-span-3">
+              <h2 className="editorial-kicker m-0">Case notes</h2>
+            </div>
+            <p className="editorial-folio col-span-12 m-0 lg:col-span-7 lg:col-start-5">
+              {currentProject.details.length} notes
             </p>
-          ))}
-        </div>
-      </section>
+          </header>
 
-      <section className="mx-auto max-w-[1400px] px-8 py-20 max-md:px-4 max-md:py-16">
-        <div className="grid grid-cols-[1fr_280px] gap-12 max-[1100px]:grid-cols-1">
-          <div className="grid gap-12">
-            <div className="grid min-h-[420px] place-items-center overflow-hidden border border-white/10 bg-[radial-gradient(circle_at_center,rgba(0,183,255,0.14),rgba(255,255,255,0.02)_68%)] font-serif text-[3rem] text-[#f5f1e8b8] max-md:min-h-[260px]">
+          <figure className="editorial-figure reveal mt-[clamp(2.5rem,6vw,5rem)]">
+            <div className="aspect-[16/10] overflow-hidden bg-raised/40">
               {currentProject.detailImage ? (
                 <ZoomableProjectImage
                   src={currentProject.detailImage}
                   alt={getProjectImageAlt(currentProject, 'detail')}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                   onOpen={openImagePreview}
                 />
               ) : (
-                currentProject.id
+                <div className="grid h-full place-items-center font-serif text-[clamp(3rem,8vw,7rem)] text-muted">
+                  {currentProject.id}
+                </div>
               )}
             </div>
+          </figure>
 
-            <div className="grid gap-6">
-              {currentProject.details.map((detail) => (
-                <article key={detail.label} className={`${surfaceClass} p-6`}>
-                      <h3 className={`mb-3 block ${labelClass}`}>{detail.label}</h3>
-                      {getOrderedTextFields(detail).map((paragraph, index) => (
-                        <p key={`${detail.label}-text-${index}`} className={`${index === 0 ? 'm-0' : 'm-0 mt-4'} max-w-[52rem] text-[1rem] leading-[1.95] text-[#f5f1e8b8]`}>
-                          {paragraph}
-                        </p>
-                      ))}
+          <div className="mt-[clamp(3.5rem,8vw,7rem)] border-b border-line">
+              {currentProject.details.map((detail, detailIndex) => (
+                <article
+                  key={detail.label}
+                  style={{ '--reveal-delay': String(detailIndex * 70) + 'ms' }}
+                  className="editorial-grid reveal border-t border-line py-[clamp(2.25rem,5vw,4.5rem)]"
+                >
+                  {/* "Note 01" used to sit above each label. The labels are
+                      Problem, Research / Insight, Design Process, Final
+                      Solution, Reflection — they already say where you are. */}
+                  <header className="col-span-12 grid content-start gap-3 lg:col-span-3">
+                    <h3 className="m-0 max-w-[14ch] font-serif text-[clamp(1.75rem,3vw,2.75rem)] font-normal leading-[1.05]">
+                      {detail.label}
+                    </h3>
+                  </header>
+
+                  <div className="col-span-12 grid max-w-[68rem] gap-6 lg:col-span-8 lg:col-start-5">
+                    {getOrderedTextFields(detail).map((paragraph, index) => (
+                      <p
+                        key={[detail.label, 'text', index].join('-')}
+                        className="editorial-copy m-0 text-secondary"
+                      >
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
                 </article>
               ))}
-            </div>
 
             {currentProject.featureSections?.length ? (
-              <div className="grid gap-8 border-y border-white/10 py-12">
-                {currentProject.featureSections.map((section) => (
-                  <article key={section.title} className="grid gap-6">
-                    <h2 className="m-0 font-serif text-[clamp(3.25rem,8vw,7rem)] font-normal uppercase leading-[0.9] text-[#f5f1e8]">
+              currentProject.featureSections.map((section, featureIndex) => (
+                <article
+                  key={section.title}
+                  className="editorial-grid reveal border-t border-line py-[clamp(2.75rem,6vw,5.5rem)]"
+                  style={{
+                    '--reveal-delay': String((currentProject.details.length + featureIndex) * 70) + 'ms',
+                  }}
+                >
+                  <header className="col-span-12 lg:col-span-4">
+                    <p className="editorial-kicker m-0 mb-4">Feature focus</p>
+                    <h2 className="m-0 max-w-[12ch] font-serif text-[clamp(2.75rem,6vw,6rem)] font-normal leading-[0.9] tracking-[-0.03em]">
                       {section.title}
                     </h2>
-                    <div className="grid gap-4">
-                      {getOrderedTextFields(section).map((paragraph, index) => (
-                        <p key={`${section.title}-text-${index}`} className="m-0 max-w-[58rem] text-[1.08rem] leading-[2] text-[#f5f1e8b8]">
-                          {paragraph}
-                        </p>
-                      ))}
-                    </div>
-                  </article>
-                ))}
-              </div>
+                  </header>
+                  <div className="col-span-12 grid gap-6 lg:col-span-7 lg:col-start-6">
+                    {getOrderedTextFields(section).map((paragraph, index) => (
+                      <p
+                        key={[section.title, 'text', index].join('-')}
+                        className="editorial-copy m-0 text-secondary"
+                      >
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                </article>
+              ))
             ) : null}
 
-            <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
-              {currentProject.gallery.map((item, index) => {
-                if (item?.type === 'video') {
-                  return (
-                    <div
-                      key={`gallery-${index}`}
-                      className="min-h-[220px] overflow-hidden border border-white/10 bg-black max-md:min-h-[260px]"
-                    >
+          </div>
+        </div>
+      </section>
+
+      <section className="editorial-section">
+        <div className="page-shell">
+          <header className="editorial-grid reveal items-end">
+            {/* Same story: "Selected interface states, working views, and
+                motion studies." shipped on every project regardless of what
+                was actually in the gallery. The count is at least true. */}
+            <div className="col-span-12 grid content-start gap-3 lg:col-span-3">
+              <h2 className="editorial-kicker m-0">Gallery</h2>
+            </div>
+            <p className="editorial-folio col-span-12 m-0 lg:col-span-7 lg:col-start-5">
+              {currentProject.gallery.length} views
+            </p>
+          </header>
+
+          <div className="mt-[clamp(2.5rem,6vw,5rem)] grid gap-8 md:grid-cols-2">
+            {currentProject.gallery.map((item, index) => {
+              const isVideo = item?.type === 'video'
+              const src = typeof item === 'string' ? item : item?.src
+              const alt = getProjectImageAlt(currentProject, 'gallery', index)
+              const caption = getGalleryCaption(item)
+
+              return (
+                <figure
+                  key={[isVideo ? 'video' : 'image', index].join('-')}
+                  className="editorial-figure reveal"
+                  style={{ '--reveal-delay': String(index * 70) + 'ms' }}
+                >
+                  <div className="aspect-[16/10] overflow-hidden bg-raised/40">
+                    {isVideo ? (
                       <video
-                        className="h-full w-full object-cover"
+                        className="h-full w-full bg-black object-contain"
                         src={item.src}
                         title={item.title}
-                        autoPlay
+                        autoPlay={!shouldReduceMotion}
                         muted
                         loop
                         playsInline
                         controls
                       />
-                    </div>
-                  )
-                }
-
-                // Support image items as either a string (imported URL) or an object { type: 'image', src }
-                const src = typeof item === 'string' ? item : item?.src
-                if (src) {
-                  return (
-                    <div key={`gallery-${index}`} className="min-h-[220px] overflow-hidden border border-white/10 bg-black max-md:min-h-[260px]">
+                    ) : src ? (
                       <ZoomableProjectImage
                         src={src}
-                        alt={getProjectImageAlt(currentProject, 'gallery', index)}
-                        className="h-full w-full object-cover"
+                        alt={alt}
+                        className="h-full w-full object-contain"
                         onOpen={openImagePreview}
                       />
-                    </div>
-                  )
-                }
-
-                return (
-                  <div
-                    key={`gallery-${index}`}
-                    className="grid min-h-[220px] place-items-center border border-white/10 bg-[radial-gradient(circle_at_center,rgba(255,139,0,0.12),rgba(255,255,255,0.02)_68%)] text-[1rem] uppercase tracking-[0.14em] text-[#f5f1e8b8] max-md:min-h-[260px]"
-                  >
-                    Gallery {index + 1}
+                    ) : (
+                      <div className="grid h-full place-items-center font-serif text-[clamp(2.5rem,6vw,5rem)] text-muted">
+                        {String(index + 1).padStart(2, '0')}
+                      </div>
+                    )}
                   </div>
-                )
-              })}
-            </div>
+                  {caption ? (
+                    <figcaption className="editorial-caption block">{caption}</figcaption>
+                  ) : null}
+                </figure>
+              )
+            })}
           </div>
-
-          <aside className="sticky top-24 grid h-fit gap-4 self-start max-[1100px]:static">
-            <div className={`${surfaceClass} p-5`}>
-              <h4 className={`mb-3 ${labelClass}`}>ROLE</h4>
-              <p className="m-0 text-[0.95rem] text-[#f5f1e8b8]">{currentProject.role}</p>
-            </div>
-
-            <div className={`${surfaceClass} p-5`}>
-              <h4 className={`mb-3 ${labelClass}`}>YEAR</h4>
-              <p className="m-0 text-[0.95rem] text-[#f5f1e8b8]">{currentProject.year}</p>
-            </div>
-
-            <div className={`${surfaceClass} p-5`}>
-              <h4 className={`mb-3 ${labelClass}`}>TECHNOLOGIES</h4>
-              <div className="grid gap-2">
-                {currentProject.technologies.map((tech) => (
-                  <p key={tech} className="m-0 border-b border-white/10 pb-2 text-[0.86rem] text-[#f5f1e8b8] last:border-b-0 last:pb-0">
-                    {tech}
-                  </p>
-                ))}
-              </div>
-            </div>
-
-            {currentProject.link && currentProject.link !== '#' ? (
-              <a
-                href={currentProject.link}
-                className="inline-flex items-center justify-center border border-[#ff6a0057] bg-[#ff6a0014] px-4 py-4 text-[0.78rem] uppercase tracking-[0.14em] transition duration-200 hover:bg-[#ff6a0024] hover:shadow-[0_0_22px_rgba(255,106,0,0.12)]"
-              >
-                VISIT PROJECT -&gt;
-              </a>
-            ) : null}
-          </aside>
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1400px] border-t border-white/10 px-8 py-20 max-md:px-4 max-md:py-16">
-        <h2 className="mb-8 text-[0.76rem] uppercase tracking-[0.18em] text-[#f5f1e8b8]">MORE PROJECTS</h2>
+      <section className="editorial-section">
+        <div className="page-shell">
+          <header className="reveal mb-8 flex items-end justify-between gap-6 max-[520px]:flex-col max-[520px]:items-start max-[520px]:gap-4">
+            {/* Was a kicker reading "More projects" over a serif line reading
+                "Continue reading" — two headings for one list, neither of
+                which says anything the two links below do not. */}
+            <h2 className="m-0 font-serif text-[clamp(2rem,4vw,3.75rem)] leading-none">
+              More projects
+            </h2>
+          </header>
 
-        <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
-          {otherProjects.map((project) => {
+          <div className="border-t border-line">
+          {otherProjects.map((project, projectIndex) => {
             const isUnderConstruction = project.underConstruction === true
 
             if (isUnderConstruction) {
               return (
-                <div key={project.id} className="group">
-                  <article className="relative isolate flex h-full min-h-[220px] overflow-hidden border border-white/10 bg-white/[0.012] transition duration-200 hover:-translate-y-0.5 hover:border-[#ff6a0057] hover:bg-[#ff6a000d] hover:shadow-[0_16px_34px_rgba(0,0,0,0.18),0_0_28px_rgba(255,106,0,0.08)]">
-                    <div className="absolute inset-0 overflow-hidden">
-                      <Grainient
-                        color1="#ff6a00"
-                        color2="#00b7ff"
-                        color3="#f5f1e8"
-                        timeSpeed={0.2}
-                        warpStrength={1}
-                        warpFrequency={4.1}
-                        warpSpeed={1.55}
-                        warpAmplitude={46}
-                        blendAngle={-10}
-                        blendSoftness={0.08}
-                        rotationAmount={300}
-                        noiseScale={2}
-                        grainAmount={0.08}
-                        grainScale={2}
-                        grainAnimated={false}
-                        contrast={1.34}
-                        gamma={1}
-                        saturation={1.42}
-                        centerX={0}
-                        centerY={0}
-                        zoom={0.93}
-                      />
-                    </div>
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,10,0.12)_0%,rgba(10,10,10,0.52)_46%,rgba(10,10,10,0.9)_100%)] transition duration-200 group-hover:bg-[linear-gradient(180deg,rgba(10,10,10,0.02)_0%,rgba(10,10,10,0.36)_42%,rgba(10,10,10,0.84)_100%)]" />
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,241,232,0.12),transparent_36%)]" />
-                    <div className="relative z-10 flex min-h-full w-full flex-col items-center justify-center gap-4 text-center p-6">
-                      <MdConstruction className="h-16 w-16 text-[#f5f1e8] transition duration-200 group-hover:text-[#ff6a00]" aria-hidden="true" />
-                      <p className="m-0 text-[0.78rem] uppercase tracking-[0.18em] text-[#f5f1e8d9] opacity-0 transition duration-200 group-hover:opacity-100">
-                        Under construction
-                      </p>
-                    </div>
-                  </article>
-                </div>
+                <article
+                  key={project.id}
+                  className="editorial-grid reveal items-baseline border-b border-line py-7"
+                  style={{ '--reveal-delay': String(projectIndex * 90) + 'ms' }}
+                >
+                  <span className="editorial-folio col-span-2 md:col-span-1">{project.id}</span>
+                  <div className="col-span-10 md:col-span-4">
+                    <h3 className="m-0 font-serif text-[clamp(1.75rem,3vw,2.75rem)] font-normal leading-none">
+                      {project.title}
+                    </h3>
+                  </div>
+                  <p className="editorial-copy col-span-10 col-start-3 m-0 mt-4 text-secondary md:col-span-5 md:col-start-auto md:mt-0">
+                    {project.description}
+                  </p>
+                  <span className="editorial-kicker col-span-10 col-start-3 mt-4 md:col-span-2 md:col-start-auto md:mt-0 md:text-right">
+                    In progress
+                  </span>
+                </article>
               )
             }
 
             return (
-              <Link key={project.id} to={`/project/${project.id}`} className="group">
-                <article className="h-full border border-white/10 bg-white/[0.015] p-6 transition duration-200 hover:-translate-y-0.5 hover:border-[#ff6a0057] hover:bg-[#ff6a000d]">
-                  <div className="mb-5 grid min-h-[220px] place-items-center border border-white/10 bg-[radial-gradient(circle_at_center,rgba(255,106,0,0.12),rgba(255,255,255,0.02)_68%)] font-serif text-[2rem] text-[#f5f1e8b8]">
-                    {project.image ? (
-                      <img
-                        src={project.image}
-                        alt={getProjectImageAlt(project, 'preview')}
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      project.id
-                    )}
-                  </div>
-                  <h3 className="mb-3 font-serif text-[1.8rem] font-normal leading-[1.1]">{project.title}</h3>
-                  <p className="m-0 text-[#f5f1e8b8] leading-[1.75]">{project.description}</p>
-                </article>
+              <Link
+                key={project.id}
+                to={'/project/' + project.id}
+                className="editorial-link editorial-grid reveal group grid items-baseline gap-[var(--editorial-gap)] border-b border-line py-7"
+                style={{ '--reveal-delay': String(projectIndex * 90) + 'ms' }}
+              >
+                <span className="editorial-folio col-span-2 transition-colors group-hover:text-accent md:col-span-1">
+                  {project.id}
+                </span>
+                <div className="col-span-10 md:col-span-4">
+                  <h3 className="m-0 font-serif text-[clamp(1.75rem,3vw,2.75rem)] font-normal leading-none motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-1">
+                    {project.title}
+                  </h3>
+                </div>
+                <p className="editorial-copy col-span-10 col-start-3 m-0 mt-4 text-secondary md:col-span-5 md:col-start-auto md:mt-0">
+                  {project.description}
+                </p>
+                <span className="editorial-folio col-span-10 col-start-3 mt-4 md:col-span-2 md:col-start-auto md:mt-0 md:text-right">
+                  {project.year} <span aria-hidden="true">↗</span>
+                </span>
               </Link>
             )
           })}
+          </div>
         </div>
       </section>
 

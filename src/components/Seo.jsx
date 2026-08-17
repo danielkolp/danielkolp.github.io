@@ -99,12 +99,14 @@ function buildBaseGraph() {
 }
 
 function getPageSeo(pathname) {
-  if (pathname === '/about') {
+  // /about was a route with its own title, description and canonical. It is an
+  // anchor on the front page now, so the home entry below describes it.
+  if (pathname === '/resume') {
     return {
-      title: 'About Daniel Kolpakov | Vancouver Web Developer & New Media Designer',
+      title: 'Resume | Daniel Kolpakov, Vancouver Frontend Developer',
       description:
-        'About Daniel Kolpakov, a Vancouver new media designer and web developer focused on React, UX/UI, AI integration, creative coding, and 3D.',
-      canonicalPath: '/about',
+        'The resume of Daniel Kolpakov, a Vancouver frontend developer and product designer, read in the browser with every claim marked and linked to the work that backs it.',
+      canonicalPath: '/resume',
       type: 'profile',
       image: defaultSeo.image,
       noindex: false,

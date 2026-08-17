@@ -7,7 +7,7 @@
     <meta name="description" content="Vancouver portfolio of Daniel Kolpakov, a React web developer and new media designer building AI tools, Three.js experiments, and interactive UX." />
     <meta name="author" content="Daniel Kolpakov" />
     <meta name="robots" content="index,follow" />
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#fff8ee" />
     <link rel="canonical" href="https://danielkolp.github.io/" />
 
     <meta property="og:site_name" content="Daniel Kolpakov Portfolio" />
@@ -56,6 +56,19 @@
           }
         ]
       }
+    </script>
+    <script>
+      (() => {
+        let storedTheme = null
+        try {
+          storedTheme = window.localStorage.getItem('theme')
+        } catch {
+          storedTheme = null
+        }
+        const theme = storedTheme === 'dark' ? 'dark' : 'light'
+        document.documentElement.dataset.theme = theme
+        document.documentElement.style.colorScheme = theme
+      })()
     </script>
     <title>Daniel Kolpakov | Vancouver React Developer & New Media Designer</title>
   </head>

@@ -21,7 +21,7 @@ export default function AnimatedGradient({
   return (
     <span className={`inline-block ${className}`.trim()}>
       {showBorder ? (
-        <span className="mr-1 inline-flex rounded-full border border-white/10 bg-white/[0.02] px-[0.65rem] py-[0.2rem]">
+        <span className="mr-1 inline-flex rounded-full border border-line bg-surface/80 px-[0.65rem] py-[0.2rem]">
           <span className={textClass} style={gradientStyle}>
             {children}
           </span>

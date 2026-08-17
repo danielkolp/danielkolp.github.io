@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import {
   SiBlender,
   SiExpress,
@@ -19,7 +19,7 @@ import {
 function LetterIcon({ children, className = '' }) {
   return (
     <span
-      className={`grid h-16 w-16 shrink-0 place-items-center border border-white/15 bg-white/[0.04] font-serif text-[1.05rem] leading-none text-[#f5f1e8] transition-[color,transform,filter,border-color] duration-500 will-change-transform [transform-style:preserve-3d] group-hover:[transform:perspective(700px)_rotateX(16deg)_rotateY(-18deg)_rotateZ(5deg)_scale(1.08)] group-hover:drop-shadow-[0_12px_20px_rgba(255,106,0,0.24)] ${className}`}
+      className={`grid h-16 w-16 shrink-0 place-items-center border border-line bg-surface/80 font-serif text-[1.05rem] leading-none text-primary transition-[color,transform,filter,border-color] duration-500 will-change-transform [transform-style:preserve-3d] group-hover:[transform:perspective(700px)_rotateX(16deg)_rotateY(-18deg)_rotateZ(5deg)_scale(1.08)] group-hover:drop-shadow-[0_12px_20px_rgba(255,106,0,0.24)] ${className}`}
       aria-hidden="true"
     >
       {children}
@@ -52,25 +52,24 @@ const tools = [
   { name: 'VS Code', fallback: 'VS' },
 ]
 
-function ToolChip({ tool, ariaHidden = false, cardRef }) {
+function ToolChip({ tool, ariaHidden = false }) {
   const Icon = tool.icon
 
   return (
     <div
-      ref={cardRef}
-      className="group relative flex h-28 w-[230px] shrink-0 items-center justify-center overflow-visible border border-white/10 bg-white/[0.018] px-5 text-left transition duration-300 hover:border-[#ff6a0057] hover:bg-[#ff6a000d]"
+      className="group relative flex h-28 w-[230px] shrink-0 items-center justify-center overflow-visible rounded-chip border border-line bg-surface/80 px-5 text-left transition duration-300 hover:border-accent/35 hover:bg-accent/5"
       aria-label={tool.name}
       aria-hidden={ariaHidden || undefined}
     >
       {Icon ? (
         <Icon
-          className="h-16 w-16 shrink-0 text-[#f5f1e8] transition-[color,transform,filter] duration-500 will-change-transform [transform-style:preserve-3d] group-hover:text-[#ff6a00] group-hover:[transform:perspective(700px)_rotateX(16deg)_rotateY(-18deg)_rotateZ(5deg)_scale(1.08)] group-hover:drop-shadow-[0_12px_20px_rgba(255,106,0,0.24)]"
+          className="h-16 w-16 shrink-0 text-primary transition-[color,transform,filter] duration-500 will-change-transform [transform-style:preserve-3d] group-hover:text-accent group-hover:[transform:perspective(700px)_rotateX(16deg)_rotateY(-18deg)_rotateZ(5deg)_scale(1.08)] group-hover:drop-shadow-[0_12px_20px_rgba(255,106,0,0.24)]"
           aria-hidden="true"
         />
       ) : (
-        <LetterIcon className="group-hover:border-[#ff6a00] group-hover:text-[#ff6a00]">{tool.fallback}</LetterIcon>
+        <LetterIcon className="group-hover:border-accent group-hover:text-accent">{tool.fallback}</LetterIcon>
       )}
-      <span className="pointer-events-none absolute bottom-4 left-5 right-5 m-0 translate-y-1 text-left text-[0.86rem] uppercase tracking-[0.12em] text-[#f5f1e8d9] opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+      <span className="pointer-events-none absolute bottom-4 left-5 right-5 m-0 translate-y-1 text-left font-mono text-[0.78rem] uppercase tracking-[0.1em] text-secondary opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
         {tool.name}
       </span>
     </div>
@@ -78,92 +77,44 @@ function ToolChip({ tool, ariaHidden = false, cardRef }) {
 }
 
 export default function Features() {
-  const toolChipRefs = useRef([])
+  const reducedMotion = useReducedMotion()
   const carouselItems = [...tools, ...tools]
 
-  useEffect(() => {
-    const chips = toolChipRefs.current.filter(Boolean)
-    if (!chips.length) return
-
-    const waveWidth = 300
-    const speedPxPerSecond = 200
-    const seed = Math.random() * Math.PI * 2
-    let animationFrameId
-    let geometry = null
-
-    chips.forEach((chip) => {
-      chip.style.border = '1px solid transparent'
-      chip.style.backgroundClip = 'padding-box, border-box, border-box, border-box'
-      chip.style.backgroundOrigin = 'padding-box, border-box, border-box, border-box'
-      chip.style.backgroundImage =
-        'linear-gradient(rgba(10,10,10,1), rgba(10,10,10,1)),linear-gradient(rgba(245,241,232,0.1), rgba(245,241,232,0.1)),linear-gradient(110deg, rgba(0,183,255,0) 0%, rgba(0,183,255,0.16) 34%, rgba(0,183,255,0.92) 50%, rgba(0,183,255,0.16) 66%, rgba(0,183,255,0) 100%),linear-gradient(110deg, rgba(0,183,255,0) 0%, rgba(0,183,255,0.16) 34%, rgba(0,183,255,0.92) 50%, rgba(0,183,255,0.16) 66%, rgba(0,183,255,0) 100%)'
-      chip.style.backgroundSize = `100% 100%, 100% 100%, ${waveWidth}px 100%, ${waveWidth}px 100%`
-      chip.style.backgroundRepeat = 'no-repeat, no-repeat, no-repeat, no-repeat'
-    })
-
-    const computeGeometry = () => {
-      const rects = chips.map((chip) => chip.getBoundingClientRect())
-      const minLeft = Math.min(...rects.map((rect) => rect.left))
-      const maxRight = Math.max(...rects.map((rect) => rect.right))
-      geometry = {
-        trackWidth: Math.max(1, maxRight - minLeft) + waveWidth * 2,
-        offsets: rects.map((rect) => ({ x: rect.left - minLeft })),
-      }
-    }
-
-    computeGeometry()
-
-    const animate = (time) => {
-      if (!geometry) return
-      const t = time * 0.001
-      const drift = Math.sin(t * 0.19 + seed) * 24 + Math.sin(t * 0.43 + seed * 1.7) * 12
-      const travel = (t * speedPxPerSecond + drift + geometry.trackWidth) % geometry.trackWidth
-      const waveLeft = -waveWidth + travel
-      const waveLeft2 = waveLeft - geometry.trackWidth
-
-      geometry.offsets.forEach((offset, index) => {
-        chips[index].style.backgroundPosition = `0 0, 0 0, ${waveLeft - offset.x}px 0, ${waveLeft2 - offset.x}px 0`
-      })
-
-      animationFrameId = window.requestAnimationFrame(animate)
-    }
-
-    animationFrameId = window.requestAnimationFrame(animate)
-    window.addEventListener('resize', computeGeometry)
-
-    return () => {
-      window.cancelAnimationFrame(animationFrameId)
-      window.removeEventListener('resize', computeGeometry)
-    }
-  }, [])
-
   return (
-    <section id="experiments" className="mx-auto max-w-[1400px] border-t border-white/10 px-8 py-20 max-md:px-4 max-md:py-16">
-      <div className="mb-8 flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
+    <section id="experiments" data-ascii-zone="experiments" className="mx-auto max-w-[1400px] border-t border-line px-8 py-20 max-md:px-4 max-md:py-16">
+      <div data-ascii-quiet="copy" className="reveal mb-8 flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
         <div>
-          <p className="mb-3 text-[0.74rem] uppercase tracking-[0.16em] text-[#f5f1e8b8]">TOOLS I USE</p>
-          <h2 className="m-0 font-serif text-[2.25rem] font-normal leading-[1.08] md:text-[3rem]">
-            Stack, software, and creative tools.
+          <p className="mb-3 font-mono text-[0.72rem] uppercase tracking-[0.16em] text-secondary">THE TOOLKIT</p>
+          <h2 className="liquid-text m-0 font-serif text-[2.25rem] font-normal leading-[1.08] md:text-[3rem]">
+            What I actually build with.
           </h2>
         </div>
-        <p className="m-0 max-w-[28rem] text-[0.98rem] leading-[1.75] text-[#f5f1e8b8]">
-          The languages, frameworks, APIs, and design tools I reach for when building interactive work.
+        <p className="m-0 max-w-[28rem] text-[0.98rem] leading-[1.75] text-secondary">
+          The languages, frameworks and design tools I use most. There are a few I&apos;ve only touched on one or two projects, but they sit close enough to these that picking them up isn&apos;t a problem.
         </p>
       </div>
 
       <div
-        className="group relative overflow-hidden border-y border-white/10 py-5 [mask-image:linear-gradient(90deg,transparent,black_9%,black_91%,transparent)]"
+        data-ascii-quiet="surface"
+        className="reveal group relative overflow-hidden border-y border-line py-5 [mask-image:linear-gradient(90deg,transparent,black_9%,black_91%,transparent)]"
+        style={{ '--reveal-delay': '120ms' }}
         aria-label="Technology and software carousel"
       >
+        <motion.div
+          className="pointer-events-none absolute inset-y-0 z-[2] w-[30%] bg-[linear-gradient(90deg,transparent,rgba(0,183,255,0.11),rgba(255,154,61,0.18),transparent)] mix-blend-screen"
+          initial={false}
+          animate={reducedMotion
+            ? { opacity: 0 }
+            : { opacity: 1, transform: ['translate3d(-150%,0,0)', 'translate3d(440%,0,0)'] }}
+          transition={{ duration: 5.8, repeat: Infinity, ease: 'linear', repeatDelay: 1.2 }}
+          aria-hidden="true"
+        />
         <div className="flex w-max gap-4 animate-marquee group-hover:[animation-play-state:paused]">
           {carouselItems.map((tool, index) => (
             <ToolChip
               key={`${tool.name}-${index}`}
               tool={tool}
               ariaHidden={index >= tools.length}
-              cardRef={(element) => {
-                toolChipRefs.current[index] = element
-              }}
             />
           ))}
         </div>

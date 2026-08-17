@@ -14,113 +14,157 @@ import promptEngine3 from '../assets/images/promptenginegallery/promptengine3.pn
 import councilImg1 from '../assets/images/councilgallery/councilimg1.png'
 import councilImg2 from '../assets/images/councilgallery/councilimg2.png'
 import councilImg3 from '../assets/images/councilgallery/councilimg3.png'
+// Wordmarks for the hero reel. Art rather than screenshots, and
+// white-on-transparent, so they reverse out of the reel's ink plates.
+import councilHero from '../assets/images/hero/councilhero.png'
+import cratesHero from '../assets/images/hero/crateshero.png'
+import graffitiHero from '../assets/images/hero/graffitihero.png'
+import promptHero from '../assets/images/hero/prompthero.png'
+
+// The front page's running order, exported rather than declared twice.
+// The work index and the hero reel both number this list on screen, and two
+// components counting the same four projects differently is exactly the kind
+// of thing this layout is not allowed to do. Deliberate rather than
+// chronological: strongest thing first.
+export const featuredOrder = ['05', '06', '02', '01']
 
 export const projectsData = {
   '06': {
     id: '06',
     title: 'Council',
+    // `kind` is the category the reel's caption prints — what the thing is,
+    // where `technologies` is what it is made of.
+    kind: 'Web app',
+    // `heroArt` is the wordmark the reel carries; `image` stays the
+    // screenshot every other surface on the site uses.
+    heroArt: councilHero,
     subtitle: 'A multi-persona AI debate app where characters challenge an idea from conflicting perspectives.',
     description: 'Council is an AI debate simulator where users enter a prompt and choose AI personalities to argue over it instead of receiving one polished answer.',
     fullDescription: 'Council started as a funny idea: what if AI personas argued with each other instead of politely agreeing?',
     overviewParagraphs: [
-      'I\'ve seen videos on Instagram where someone takes two phones, ChatGPT Voice on one phone, and Gemini on the other, and the two AI\'s were basically just talking to each other. That kind of had me thinking: what if we just remove the part where you need to phones? Council started as a pretty funny idea: what if AI personas talked to each other, and had biases based on their world views, backgrounds, and experiences?',
-      'For example, if you ask the group of AI personas "should make a web development project on music discovery?", one persona might say "yeah, no. terrible idea .." and they explain why. Another persona might say "wait, not so fast, that\'s a great idea if you execute it right", then they go back and forth, and you get a debate.',
-      'The point of this is not to get a perfectly polished answer that you can simply get from ChatGPT. The point is to get different perspectives from wildly different personalities, so you can see the strengths and weaknesses of an idea from different angles. It\'s more of a pressure test and perspective tool than a source of truth. The characters are messy, chaotic, and opinionated, all on purpose.',
-      'Technically, Council is built around multi-step AI generation rather than a single request. The app uses character-specific prompting, compressed debate context, structured JSON responses, local model testing through LM Studio and Qwen, and a Groq-backed production path. A simple debate can turn into multiple model calls very quickly, so the project became just as much about optimization, usability, conversational pacing, as it was about personality.'
+      'Council is an AI debate app. Instead of one polished answer, you give it a topic, pick a few AI characters, and watch them argue it out from completely different points of view. The whole thing is built to pressure-test an idea.',
+      'The characters are messy, opinionated, and biased on purpose. The point is to see the strengths and weak spots of an idea from angles you would not have reached on your own.'
     ],
     technologies: ['REACT', 'VITE', 'EXPRESS', 'TAILWIND CSS', 'GROQ', 'LM STUDIO', 'QWEN'],
     year: '2026',
-    role: 'Product Developer',
+    role: 'Product Designer & Frontend Developer',
     link: 'https://danielkolp.github.io/thecouncil/',
+    figmaLink: 'https://www.figma.com/design/1WABdDN1EwMtr6vMkjJtko/The-Council-%E2%80%94-Design-System---Screens?node-id=3-4&t=rztgH2L7aaBHPvu1-1',
     image: councilImg1,
     detailImage: councilImg2,
     gallery: [councilImg1, councilImg2, councilImg3],
-    featureSections: [
+    details: [
       {
-        title: 'Personality System',
-        text: 'The personality system ended up being the most important part of the app. This was what I spent most of my time on. This project was really less about building an AI app, and more about how to make AI to feel how I wanted it to feel. The characters were pretty much the heart and soul of the experience, so I had to get them right.',
-        text2: 'I started by giving each character a domain bias. Ray sees the world through systems, scalability, and technical feasibility. Victor thinks in markets, leverage, ROI, and whether the upside is real. Ava pushes momentum and emotional ambition. Nina focuses on how the user feels, whether the idea is polished, and whether the experience has enough care behind it. Marcus attacks weak logic. Samson is just there to cause a ruckus.',
-        text3: 'Then I had to shape their speech rhythm. Marcus needed to sound blunt and skeptical without becoming boring. Ava needed more momentum and confidence without sounding blindly positive. Ray needed practical technical objections. Victor needed to feel strategic and slightly dismissive. Nina needed emotional intelligence and polish. Samson needed fragmented thoughts, sudden pivots, overreactions, and emotional logic.',
-        text4: 'The conflict hooks are what made the council start to feel alive. Marcus hates weak reasoning, Victor dismisses emotional thinking, Ava pushes back against excessive caution, Ray attacks unrealistic systems, Nina defends the user experience, and Samson misunderstands things confidently enough to try to expose weird truths. Once those hooks were in place, the characters had reasons to collide without manually scripting every disagreement.',
-        text5: 'Samson became the clearest example of how specific the character writing had to be. Pure randomness was funny for about five seconds, then it became a little too much. He worked better when he said dumb but emotionally understandable things, derailed the conversation, overreacted, and occasionally made a valid point by accident. That was the difference between nonsense and a character who actually added something to the debate.',
+        label: 'Problem',
+        text: 'Ask any AI a question and you get one answer back: polished, composed, and almost always agreeable. That is great when you need a quick fact. It is the worst possible thing when you are trying to figure out whether your own idea is actually good. One confident voice nodding along tells you nothing about where the idea falls apart.',
+        text2: 'I wanted to build the opposite of that. Something that would argue with you, push back, hold a grudge, and drag the weak parts of an idea into the open from angles you are too close to see yourself.',
       },
       {
-        title: 'Prompt Architecture',
-        text: 'The biggest technical challenge was avoiding what I started thinking of as AI agreement syndrome. Most large language models naturally try to be helpful, sound composed, and avoid conflict. That is useful in a lot of products, but it completely destroys the premise of Council. The app needed more chaos, disagreement, stubbornness, contradiction, emotional bias, ego, and flawed reasoning without making the output unreadable.',
-        text2: 'To solve that, I separated the character worldview from the debate mode. The character controls how the response thinks and sounds, while the debate mode controls the type of situation the council is reacting to. A startup idea, life decision, definition fight, thought experiment, and Absolute Chaos debate should all feel different, but Marcus still needs to feel like Marcus in every mode.',
-        text3: 'The other important piece was compressed debate context. Passing full transcripts into every generation call costs a LOT of tokens. Instead, I summarize previous arguments into short neutral points. That gives the next persona enough meaning to react to without forcing them to mimic the style of the previous response.',
-        text4: 'I also learned that long AI responses really killed the pacing. Shorter responses felt smarter, interruptions improved realism, and concise emotional attacks were usually more entertaining than detailed essays. This mattered most in Absolute Chaos mode, Definition Fights, and Thought Experiments, where the whole experience depends on the characters staying reactive and punchy.',
-        text5: 'The backend handles structured JSON generation, response cleanup, prompt-injection guardrails, cooldowns, rate limiting, token usage logging, and production-safe provider settings. Those pieces are not flashy, but they are what make the app closer to a real deployable product instead of a prompt demo.',
+        label: 'Research / Insight',
+        text: 'The spark was those Instagram videos where someone sets ChatGPT on one phone and Gemini on another and just lets the two of them talk. Watching two AIs react to each other was more interesting than either one answering alone. My first thought was simply: why do we need the two phones?',
+        text2: 'The insight underneath it is that the friction between perspectives is the whole value. People pressure-test ideas by arguing with friends who think differently, and you learn more from the disagreement than from any one opinion. The problem is that models are trained to be helpful and avoid conflict, so by default they collapse into agreement. I started calling that AI agreement syndrome, and beating it became the actual design challenge: how do you manufacture genuine, stubborn, emotional disagreement without the output turning into unreadable noise?',
       },
       {
-        title: 'The Interface',
-        text: 'The UI is meant to feel warm and a little rustic, kind of like a courtroom or a council chamber. I wanted to keep a modern serif font for a bit of elegance and use a warm colour palette to make it feel inviting and a little theatrical in a way.',
-        text2: 'The goal was to make the interface feel inviting, simple, and interactive. The user flow indicates the user to type a discussion topic, choose a debate mode to set the tone, choose which characters to include, and then generate the debate.',
-        text3: 'You can also view saved debates, trigger rebuttal rounds, view verdict summaries, confidence scoring, copy and share tools, and choose between dark/light themes. Those features made the product feel less like a novelty and more like an actual tool with repeatable workflows.',
-        text4: 'The Council Verdict became an important anchor for the experience. It\'s kind of meant to feel like a character itself, like the most level-headed member of the council who summarizes everything and gives a final recommendation. It also gives the user a sense of closure and a takeaway from the debate. Without it, it could be hard to walk away with any insight.',
+        label: 'Design Process',
+        text: 'I spent most of my time on the characters, not the AI plumbing, because the characters are the whole product.',
+        text2: 'Each character starts with a domain bias, a lens they see everything through. Ray reads the world as systems, scalability, and whether something is technically feasible. Victor thinks in markets, leverage, ROI, and whether the upside is actually real. Ava pushes momentum and emotional ambition. Nina cares about how the user feels and whether the idea has enough craft behind it. Marcus attacks weak logic. Samson is mostly there to cause a ruckus.',
+        text3: 'Then I shaped how each one talks, because a worldview is nothing without a voice. Marcus had to sound blunt and skeptical without getting boring. Ava needed confidence and drive without sounding blindly positive. Ray needed practical technical objections, Victor a strategic and slightly dismissive tone, Nina emotional intelligence and polish, and Samson fragmented thoughts, sudden pivots, and overreactions.',
+        text4: 'The thing that finally made the council feel alive was conflict hooks. Marcus hates weak reasoning, Victor dismisses emotional thinking, Ava fights back against too much caution, Ray attacks unrealistic systems, Nina defends the user experience, and Samson misunderstands things confidently enough to accidentally expose a real truth. Once those hooks existed, the characters had their own reasons to collide and I did not have to script a single argument by hand.',
       },
       {
-        title: 'Local Testing',
-        text: 'LM Studio was a crucial part of the project because it let me iterate quickly without burning API credits. Running AI locally on your computer is very resource intensive. Luckily, I have a PC capable of comfortably handling that load. I tested locally with Qwen models (specifically the Qwen 3.5 9B parameter model) and used that setup to tweak persona prompts, compare character behavior, test emotional modes, and refine system instructions before moving toward Groq for the live version.',
-        text2: 'This phase made it obvious how quickly token usage explodes in multi-persona systems. One user message becomes the system prompt, persona instructions, debate mode instructions, previous context, output formatting rules, optional rebuttal context, and verdict generation. Something that feels like a simple debate can become several thousand tokens very quickly.',
-        text3: 'Different models also behaved very differently. Some models collapsed into agreement, lost personality after one round, repeated themselves, became too formal, or ignored emotional instructions. Others roleplayed aggressively, maintained conflict, improvised naturally, and stayed emotionally distinct. I started realizing that for entertainment-focused AI apps, model personality can matter almost as much as raw intelligence.',
-        text4: 'That shaped the architecture of the app. The user can enter a local server URL and API model identifier in settings, which makes it easier to test locally before relying on a hosted model. For a project where tone and character behavior matter so much, that fast feedback loop was essential.',
+        label: 'Key Design Decisions',
+        text: 'The first real decision was separating a character\'s worldview from the debate mode. The worldview controls how a persona thinks and sounds. The mode controls the kind of situation they are reacting to, whether that is a startup idea, a life decision, a definition fight, a thought experiment, or full Absolute Chaos. A debate about a startup and a debate about a definition should feel completely different, but Marcus still has to feel like Marcus in every one of them.',
+        text2: 'Pacing turned out to matter as much as personality. Long AI responses killed the experience. Shorter replies felt smarter, interruptions made it feel real, and a sharp emotional jab landed better than a detailed essay every time. So I designed around brevity, especially in the chaotic modes where the whole thing lives or dies on the characters staying reactive and punchy.',
+        text3: 'Emotional modes (Calm, Heated, Divided, and Absolute Disaster) control the weather of the room without rebuilding the app. They change how aggressive the responses get, how the characters perceive each other, how certain they sound, and how volatile the whole thing feels. The same practical startup idea can feel measured in Calm and completely unstable in Absolute Disaster, which gave the product real replay value for free.',
+        text4: 'The Council Verdict became the anchor of the experience. It acts almost like its own character, the most level-headed member of the group, summing everything up and giving a final recommendation with a confidence score. Without it, people walked away from a debate with no takeaway. With it, they get closure and an actual point of view to react to.',
+        text5: 'Samson taught me the most about restraint. Pure randomness was funny for about five seconds and then it was just annoying. He works when he says dumb but emotionally understandable things, derails the conversation, overreacts, and every so often stumbles into a valid point by accident. That gap, between nonsense and a character who genuinely adds something, is where most of the careful writing went.',
       },
       {
-        title: 'Emotional Modes',
-        text: 'The emotional modes are there to influence the tone and dynamics of the debate, rather than judging how the characters are behaving. Calm, Heated, Divided, and Absolute Disaster do not change the whole app, but they change the emotional weather of the debate. They affect how aggressive the responses are, how they perceive each other, how certain they sound, and how volatile the council feels.',
-        text2: 'This added replayability without changing the core architecture. A practical startup idea can feel measured in Calm mode, tense in Heated mode, fractured in Divided mode, and completely unstable in Absolute Disaster. The same prompt can produce a very different experience depending on the mood of the room.',
-        text3: 'It also helped clarify what Council actually is. It\'s not only a decision tool, and it\'s not trying to be a perfectly objective source of truth. It\'s a perspective and entertainment tool. Once I accepted that, the characters became funnier, more human, and more memorable.',
+        label: 'Final Solution',
+        text: 'The flow is simple on purpose. You type a topic, pick a debate mode to set the tone, choose which characters you want in the room, and generate. The interface leans warm and a little theatrical, closer to a council chamber than a chat app, with a serif typeface and a warm palette to make it feel inviting rather than clinical.',
+        text2: 'From there you can trigger rebuttal rounds, save debates, read the verdict and its confidence score, copy and share results, and switch between light and dark. Underneath, the backend handles the unglamorous parts that make it a real product instead of a prompt demo: structured JSON generation, response cleanup, prompt-injection guardrails, cooldowns, rate limiting, and token logging. I also compress the debate context, summarizing previous arguments into short neutral points instead of passing full transcripts into every call, which keeps both the pacing tight and the token cost sane.',
+      },
+      {
+        label: 'Outcome',
+        text: 'The product only clicked once I stopped chasing a correct answer. Council is a perspective and pressure-test tool, not a source of truth, and naming that honestly made everything better. The characters got funnier, more human, and more useful the moment I let them stop trying to be right.',
+        text2: 'I tested most of this locally with LM Studio and Qwen, specifically the Qwen 3.5 9B model, so I could tune personalities and emotional modes without burning API credits, then moved to a Groq-backed path for the live version. That phase taught me something I did not expect. Different models have wildly different temperaments: some collapsed into agreement or went flat after one round, while others held conflict, improvised, and stayed distinct. For an entertainment-driven product like this, a model\'s personality can matter almost as much as its raw intelligence.',
+      },
+      {
+        label: 'Reflection',
+        text: 'This was less about building an AI app than about directing one. For a product whose entire value is how it feels, model behavior is a design material, and tone, pacing, and personality got as much of my attention as the layout did.',
       },
     ],
-    details: [],
   },
   '05': {
     id: '05',
     title: 'Prompt Engine',
-    subtitle: 'A fast, AI powered prompt-building tool.',
-    description: 'An AI powered tool that helps you build better prompts for AI.',
-    fullDescription: 'Prompt Engine is a prompt-building tool for turning rough AI requests into structured, reusable instructions. It focuses on clarifying context, constraints, tone, and output format so users can move from an idea to a stronger working prompt faster.',
+    kind: 'Tool',
+    heroArt: promptHero,
+    subtitle: 'A prompt builder that breaks your intent into goals, constraints, style, and format.',
+    description: 'A prompt builder that turns a rough idea into a structured prompt you can paste into any AI.',
+    fullDescription: 'Prompt Engine is a prompt-building tool for turning rough AI requests into structured, reusable instructions. You drop your intent into separate fields for goals, constraints, output style, and format, and it assembles a single refined prompt you can paste into whatever AI you use.',
     overviewParagraphs: [
-      'I\'ve always had a love/hate relationship with prompt engineering (mostly hate). Sometimes, I wish ChatGPT or Claude would just understand what I meant without me having to spend 15 minutes trying to figure out how to explain every single detail. That\'s the problem with having a vague, but powerful idea in your head. My personal workflow consists of starting with a rough prompt or idea, feed it to ChatGPT and then put the refined prompt into Codex along with a wireframe of what I want to build.',
-      'That\'s where my idea of a prompt-building tool came in. An AI that helps you work with AI better. The tool is meant to help you break up your intent into pills, such as "goals", "restraints", "output style", and "format". So instead of dumping all your instructions into a big old text box, you can break it up into smaller components, and then the system generates a refined prompt that leads to higher-quality AI outputs.',
-      'The app uses Groq and Meta LLama 70B Versatile to power the prompt refinement.'
+      'Prompt Engine turns a rough, half-formed AI request into a structured, reusable prompt. You break your intent into pieces instead of dumping everything into one box, and it hands back something cleaner to paste into whatever AI you use.',
+      'It runs on Groq and Llama 70B, but the actual product is the way it makes you think about what you are asking for.'
     ],
     technologies: ['REACT', 'AI', 'PROMPT SYSTEMS', 'UX DESIGN'],
     year: '2026',
-    role: 'Product Developer',
+    role: 'Product Designer & Frontend Developer',
     link: 'https://danielkolp.github.io/promptengine/',
     image: promptEngine1,
     detailImage: promptEngine2,
     gallery: [promptEngine1, promptEngine2, promptEngine3],
     details: [
       {
-        label: 'Challenge',
-        text: 'What I had trouble with initially wasn\'t actually the implementation of the AI, it was configuring the system prompt in a way where the AI could come out of its shell a little bit. If the system prompt is too basic, the output is going to be basic. It also had to be structured in a JSON format so that the app could actually grab the different components and display them in the UI. For example, A JSON field that the AI could receive would be something like "goals" = "I want to make a website", "constraints" = "i dont wanna code". The AI would then read that and be like "ok, the user wants to make a website, and they dont wanna code", and then it would generate a prompt based on that information. So the challenge was really telling the AI "here\'s information, give me a good prompt based on that information".'
+        label: 'Intro',
+        text: 'Imagine you walk into a hot pot place at 3AM, half-concious. You grab a bowl and start throwing stuff in: beef, mushrooms, shrimp, bok choy. None of these choices were thought out at all. They all sound good individually, so you throw them together and hope they somehow work as a meal. Then, you hand the bowl over and let the kitchen do the rest. The kitchen figures out the broth, seasoning, so that you receive a coherent meal where everything works together.',
+        text2: 'Essentially, that\'s what Prompt Engine is. You give a pile of different ideas, and it figures out how those different ideas would work together before handing them back to your favourite AI chatbot.'
       },
       {
-        label: 'Solution',
-        text: 'I structured the system prompt to clearly define the expected input and output format. I had to experiment with different constraints and instructions to find a proper balance that would guide the AI to produce useful and structured prompts. I gave it a hard word limit, told it to avoid generic phrases, and told it how to think about the user\'s input. This helps it convert vague instructions made by lazy humans into something more specific and structured.',
+        label: 'Research / Insight',
+        text: 'The first version of Prompt Engine was much simpler: Goal, Constraints, Output Format, and Style. It worked, but the prompts came out too broad. I needed to create an avenue for users to be more specific with what they want by adding a variety of different pills you can use',
+        text2: 'So I rebuilt the structure around eight parts: Task, Context Files, Reference, Success Brief, Rules, Conversation, Plan, and Alignment. That gave the model much better material to work with, and the interface still did not turn into a giant form. You can drop pills you do not need or add the same type twice, so the structure guides the prompt instead of forcing every request into one shape.',
+      },
+      { label: 'Design Process', 
+        text: 'I wanted Prompt Engine to feel more like a tool than another friendly AI chatbot. I built the interface around a neo-brutalist visual system: hard borders, monospace text, colour-coded prompt categories, and very little decorative UI. Each category keeps the same colour from input to breakdown, so once you learn the system you can scan it without constantly rereading labels. The bright yellow Refine button is intentionally the loudest thing on the page because it is the one action everything leads toward.', 
+        text2: 'Most of the functional iteration happened inside the system prompt. I kept tightening it every time the model found a new way to be vague: use directive language, quantify outputs where possible, cut filler words, preserve every rule the user gives it, never contradict a constraint, and commit to a recommendation instead of dumping a neutral list of options. I also stopped treating the AI response like normal text. Groq returns a fixed JSON structure that gets normalized and validated before the UI sees it, because getting an AI to produce structure is much easier than being able to trust the structure it hands back.' },
+      {
+        label: 'Key Design Decisions',
+        text: 'The pills decide what the backend actually receives. It gets the exact active fields, repeated categories included, and anything the user removed counts as deliberately removed. The system prompt is told not to quietly add those sections back in, so the UI and the model always work off the same list.',
+        text2: 'The output has hard boundaries too. The main prompt stays roughly between 120 and 220 words, important deliverables have to be named explicitly, weak instructions get expanded into concrete actions, and the alternate versions have to actually differ instead of rewording one answer three times.',
       },
       {
-        label: 'Result',
-        text: 'The result is a really straight-forward tool where you can input different components of a prompt, and it generates a refined prompt that you can paste into your AI of choice. The tool is meant to help create a pipeline for users to go from a vague idea into a finished product without having to spend a lot of time prompting AI and tweaking prompts. This has been a really fun experiment for me, and I think it has some potential to be a useful tool for people who want to work with AI but find prompt engineering to be a barrier.',
+        label: 'Final Solution',
+        text: 'Prompt Engine is a React and Vite frontend talking to a small Node backend that sends structured prompt data to Groq. You write normally, fill in whichever prompt components matter, drop the ones that do not, and repeat a component when one value is not enough.',
+        text2: 'What comes back is a finished prompt, a breakdown of how your input was read, three alternatives (concise, detailed, and creative), and a short note on what the system changed and why.',
+      },
+      {
+        label: 'Outcome',
+        text: 'Four prompt categories became a much stricter system for turning half-finished instructions into something another AI can execute. Most of that came from making the model commit to decisions, deliverables, constraints, and a predictable response structure instead of letting it fill the gaps with generic language.',
+        text2: 'A lot of the work had nothing to do with prompt wording: malformed model responses, empty responses, rate limits, backend timeouts, CORS, retries, deployment errors, and a frontend that received HTML when it expected API JSON. None of that is prompt design, and every one of them had to be handled before the feature worked at all.',
+      },
+      {
+        label: 'Reflection',
+        text: 'An AI feature is mostly the system around the model. The Groq request itself is tiny. Everything else is deciding what information goes in, defining what good output means, forcing the response into a contract, validating what comes back, and handling the moments when the model or the network ignores all of that.',
+        text2: 'If I rebuilt it, I would spend less time on the model and more on designing the input and output contract. That is the part that decides whether swapping models later is a small job or a rewrite.',
       },
     ],
   },
   '01': {
     id: '01',
     title: 'Graffiti Game',
+    kind: 'Game',
+    heroArt: graffitiHero,
     subtitle: 'A 3D graffiti game built with Three.js. Creative name pending.',
     description: 'A 3D graffiti game built with Three.js. Creative name pending.',
-    fullDescription: 'Graffiti Game is an interactive 3D experience that lets you explore a virtual city and create graffiti art. Built with Three.js, this project demonstrates advanced 3D rendering techniques and creative coding.',
+    fullDescription: 'Graffiti Game is a browser 3D world where you walk around a shared space and spray graffiti on the walls in real time. Other players move and draw alongside you, and the backend wipes its state on a timer, so the graffiti fades on its own.',
     overviewParagraphs: [
-      'Graffiti Game started as a test for how far a browser-based 3D interface could go before it stopped feeling playful. The goal was to make the interaction feel physical, like you were moving through a space instead of clicking through a demo.',
-      'The idea was to make a game with a simple environment, simple mechanics, with some social shenanigans thrown in. Basically "walk around and do dumb stuff with random people".',
+      'Graffiti Game is a 3D experience in the browser where you walk around a virtual space and paint graffiti on the walls in real time, alongside other people. Creative name still pending.',
+      'The goal was to make a browser 3D world that feels like a place you move through rather than a demo you click at.',
     ],
     technologies: ['THREE.JS', 'WEBGL', 'JAVASCRIPT', 'VITE', 'BLENDER'],
     year: '2025',
-    role: 'Developer & Designer',
+    role: 'Product Designer & Frontend Developer',
     link: 'https://danielkolp.github.io/graffiti-game/',
     image: graffitiGame1,
     detailImage: projectImage,
@@ -147,154 +191,99 @@ export const projectsData = {
       }
     ],
     details: [
-     {
-    label: 'Challenge',
-    text: "This was my first time working with Blender and building a 3D experience from scratch. I wanted to create an interactive browser-based 3D game, which meant learning how to import, rig, and animate character models while integrating them into a real-time Three.js environment.",
-    text2: "A key challenge was working with Mixamo animations and correctly converting them into reusable actions in Blender. This required properly structuring animation states and fixing orientation issues to avoid unnatural movement in-game.",
-    text3: "Another major hurdle was making the animations look good. At the project's current state, the movement is functional and feels responsive, but the animation quality is still a bit rough around the edges. Previously, there was a jump animation, however the jumping did not really sync well with the animation.",
-    text4: "I also had issues with the drawing mechanic, which is the absolute core of the experience. I pretty much had to figure out a way to make the drawing feel like you were actually painting something on the wall, which involved a lot of trial and error with how to get strokes to draw smoothly and responsively. In my first iteration, you would essentially draw one stroke, but you wouldn't see the stroke you were drawing until you finished the stroke, which made it feel really clunky and disconnected.",
-    text5: "And then came multiplayer. Conveniently, there is this service named Render that allows you to deploy deploy backends that wipe state after a certain amount of time. This is perfect for a game like this. Because on one hand, graffiti's would be wiped after a certain amount of time, just like in the real world. On the other hand, it also allows for multiplayer support. Obviously, adding multiplayer was a huge challenge for me, as I had to mess around with plugins such as socket.io and figure out how to sync state across clients in real time."
-     },
       {
-  label: 'Solution',
-  text: "I essentially had to learn how to use Blender on the fly, which involved a lot of trial and error. I started by downloading a royalty-free simple character model and rigging it with a basic skeleton. Then I imported Mixamo animations and worked on converting them into reusable actions within Blender. This process involved fixing orientation issues and structuring the animation states in a way that would allow for smooth transitions between movements.",
-  text2: "There were a lot of tweaks and fine-tuning that I had to do that AI simply couldn't help with, especially when it came to making animations look and feel good. This includes things like adjusting player speed based on the speed of the walk cycle, or making sure that when the character turns, the model doesn't do a full 360 degree spin before facing the new direction. A lot of small details like that really made a big difference in how the movement felt overall. Like in user experience design, when you immerse yourself in a game, you don't notice when something is done right. However, if something is off, you will immediately notice it and it can really harm the experience.",
-  text3: "For the stroke issue, I ended up implementing a system where it would preview the stroke as you were drawing it, and bake it onto the wall as soon as you finished the stroke. This made drawing feel a million times more responsive and satisfying.",
-  text4: "With the help of Render and some time spent with Codex, I was able to set up something pretty sophisticated. Drawing and movement live-sync across clients in real time, and then came a chat feature that allows you to chat with other players in the game. The chat is pretty basic, but it was a fun addition that made the world feel more alive and interactive."
-},
+        label: 'Problem',
+        text: "Most browser-based 3D feels like a tech demo. You poke at it for a minute, think neat, and close the tab. I wanted the opposite. The goal was to see how far a browser 3D interface could go before it stopped feeling playful, and to make moving through it feel physical, like you were actually in a space instead of clicking through a demo.",
+        text2: "Underneath the 3D ambition the idea was small and social: a simple environment, simple mechanics, and graffiti you spray on the walls. Basically walk around a space and do dumb creative stuff with random people.",
+      },
       {
-  label: 'Result',
-  text: "The result is a fully interactive browser-based 3D experience where users can move through an environment and draw directly onto surfaces in real time. The project demonstrates real-time rendering, animation handling, and interactive design using Three.js.",
-  text2: "Multiplayer support allows users to see each other's drawings, movements, and chat in real time, creating a shared creative space.",
-  text3: "This project was inspired platforms such as Roblox or many of those social games where the fun comes from what the players do and not from the game itself."
-},
+        label: 'Research / Insight',
+        text: "The reference point in my head was Roblox and those social sandbox games where the fun comes from what the players do, not from the game itself. That told me what to optimize for. The world did not need goals or polish, it needed to feel alive with other people in it.",
+        text2: "The other realization was that the drawing mechanic is the entire experience. If spraying on a wall feels laggy or disconnected, the whole thing is dead on arrival no matter how good the rest looks. I also kept thinking about how real graffiti works: it is temporary and it is social. That pointed me straight at shared, fading state, which ended up shaping the technical backbone of the whole project.",
+      },
+      {
+        label: 'Design Process',
+        text: "This was my first time ever touching Blender, so I learned it on the fly with a lot of trial and error. I started with a royalty-free character model, rigged it with a basic skeleton, then pulled in Mixamo animations and worked on converting them into reusable actions. That meant structuring the animation states so they could transition smoothly and fixing orientation issues so the character did not move in unnatural ways.",
+        text2: "A huge amount of the work was the stuff AI genuinely could not help with: making movement feel right. Things like tuning player speed to match the walk cycle, or making sure the character does not do a full 360 spin before turning to face a new direction. Tiny details, but exactly the kind of thing you only notice when they are wrong. It is the same rule as UX. When movement is done right, nobody notices. When it is off, it quietly ruins the whole experience. The animation is still a little rough around the edges, and I am not going to pretend otherwise. There used to be a jump, but it never synced cleanly with its animation, so it had to go.",
+        text3: "The drawing mechanic went through the most important iteration. In my first version you would draw a stroke, but you could not see it until you lifted off and finished the stroke. It felt clunky and disconnected, like the wall was a step behind your hand. That failure was actually useful, because it told me exactly what the experience needed: immediate feedback.",
+      },
+      {
+        label: 'Key Design Decisions',
+        text: "The decision that fixed drawing was previewing each stroke live as you draw it, then baking it onto the wall the moment you let go. That one change made spraying feel a million times more responsive and satisfying, and it is the difference between a toy and something that actually feels like painting.",
+        text2: "The other defining decision was about state, and it solved two problems at once. I deployed the backend on Render, which wipes state after a set amount of time. That single choice meant graffiti fades on its own, exactly like it does in real life, and the same wiping backend made multiplayer possible. Adding multiplayer was a big lift. I had to get into socket.io and figure out how to sync state across clients in real time, so drawing and movement now live-sync between everyone in the world.",
+        text3: "On top of that I added a basic chat. It is simple, but it changed the feel of the place completely. Once people could talk while they drew, the world stopped feeling empty and started feeling like somewhere things actually happen.",
+      },
+      {
+        label: 'Final Solution',
+        text: "The result is a fully interactive browser 3D space. You move through the environment, draw directly onto surfaces in real time, see other players moving and drawing alongside you, and chat with them while you do it. It is a small shared creative sandbox rather than a game with objectives, and the fun comes from whatever the people inside it decide to do.",
+      },
+      {
+        label: 'Outcome',
+        text: "Drawing feels responsive, the space feels physical, and having other people in it changes the entire mood. Their drawings, their movement, and the chat all sync live, so it became the kind of place where the point is just being in there with other people and making a mess together. That was exactly the social, Roblox-style energy I was chasing.",
+      },
+      {
+        label: 'Reflection',
+        text: "What surprised me most was how much the tiny movement details mattered. The animation still has rough edges I want to go back and fix, but the core thing I cared about, making the space feel alive and the drawing feel good, is there.",
+      },
     ],
   },
   '02': {
     id: '02',
     title: 'Crates',
+    kind: 'Web app',
+    heroArt: cratesHero,
     subtitle: 'A music discovery app for finding high-quality underground tracks',
     description: 'Music discovery app that ranks underground tracks using engagement and rarity signals from YouTube data.',
-    fullDescription: 'Crates is a music discovery app that surfaces high-quality underground tracks by combining engagement signals, rarity indicators, and creator momentum from YouTube data. The goal is to help listeners find songs that feel fresh before they break out, while keeping the experience fast, curated, and easy to explore.',
+    fullDescription: 'Crates is a music discovery app that ranks underground tracks from YouTube on view count, engagement, how recent they are, and how reliable the source is. It scores each track one to ten, and you swipe to keep or skip.',
     overviewParagraphs: [
-      'Let’s be real. Finding new music sucks. Sure, you have Soundcloud where you could browse playlists to find new songs, or Spotify’s DJ feature, but on one hand, you have to dig through a bunch of trash, and on the other, Spotify has this weird guy talking to you while you’re trying to listen to new songs. These platforms constantly feed you mainstream music while you’re just trying to find something you genuinely like. It all just seems pretty unintuitive. ',
-      'I’ve dealt with this issue first-hand. I personally listen to lots of UK Garage, oldschool house music, deep house, etc. These algorithms would constantly feed me very mainstream, boring music that sounds like every other song.',
-      'That’s where my idea came in. An app that dumbs it down for you with an algorithm that’s specifically meant to feed you music you’ve never heard before. Tinder, but for music.'
+      'Crates is a music discovery app for finding underground tracks before they break. It pulls from YouTube and ranks songs by engagement, rarity, and momentum, so the experience feels like digging through a crate of records at the back of a thrift shop. Tinder, but for music.',
+      'You swipe to keep or skip, mark the ones you love as gems, and send anything good straight to your streaming platform of choice.'
     ],
     technologies: ['REACT', 'YOUTUBE DATA', 'RANKING SIGNALS', 'UX DESIGN'],
     year: '2025',
-    role: 'Product Developer',
+    role: 'Product Designer & Frontend Developer',
     link: 'https://danielkolp.github.io/crates',
     image: cratesImage,
     detailImage: cratesDetailImage,
     gallery: [cratesImg1, cratesImg2, cratesImg3],
-    featureSections: [
-      {
-        title: 'The Algorithm',
-        text: 'The idea of a seeding system came to me early on. It was important to me that results seemed truly randomized and not fixed. So I fine-tuned a system where the app generates a seed based on an 8-16 digit number that controls what kind of music the app looks for, what search terms it uses, what year range it looks for, and how the results are ordered. The seed doesn\'t necessarily store the exact results, but it\'s meant to store the instructions of how to find the results.',
-        text2: 'When a seed is generated, the app uses that number to make choices. For example, the seed could decide to look for songs based on a certain genre or style, such as "rap" or "house". It also chooses search parameters, such as "official audio" or "vinyl rip". These terms are used because YouTube is full of random junk, and a normal search can return Shorts or gaming videos. The goal of a seeding system is to craft a search path that feels random, but somewhat controlled. It does this by building a seedProfile with a style, format, context, year, and upload window from the numeric seed.',
-        text3: 'A decent way to explain it is that each seed builds a sort of personality. One seed might lean more towards one style or genre, while another might lean towards a different style. A single seed might not be strict to show you the same results every time, but it\'s meant to show you results of the same "type" of music.',
-        text4: 'After the seed profile is built, the app builds a plan to find tracks. Instead of making six music searches immediately, it builds a search plan based on the seed profile. So one seed might create searches like "underground house vinyl rip, provided to YouTube by topic release, 2-step garage". The app does not run all of those at once. Instead, it only runs the first one, and then the next one, etc. Essentially, it lazy-loads searches. Why? Because YouTube search is really expensive. The quota limit for the YouTube data API is 10,000 units per day. Running "search.list" is 100 units. So instead of running 6 youtube searches immediately, the app runs one YouTube search for around 100 units and only loads more if the user needs more tracks.',
-        text5: 'Once the app builds a query plan, it sends one planned search to YouTube. YouTube then gives back a basic list of videos, but that first response doesn\'t have enough information to actually tell the app whether the search was a good search. So it takes the video IDs from that search and asks youtube for the video details for those specific videos. This search gives things like the title of the video, description. tags, view count, like count, comment count, duration, etc. These are needed because the app needs that information to determine the quality of the tracks in the search results.',
-        text6: 'The app then normalizes these videos into a format that it can work with and display in the front-end. Then it runs the videos through a quality filter to weed out non-music content based on clues given in the metadata.',
-        text7: 'However, tracks don\'t always describe themselves well in the metadata. So it was important to find a balance between filtering out garbage and allowing lazily described tracks to still show up.',
-      },
-      {
-        title: 'So what did I do?',
-        text: 'The app doesn\'t truly know whether a "rap" track is actually rap. This was a major constraint for the project. That\'s why there\'s a confidence system. It basically rates confidence on three levels: weak, medium and high. A track with high confidence would typically have metadata that strongly indicates it\'s a rap track, such as having "rap" in the tags or somewhere in the metadata. A track with medium confidence might have some remote clues that it\'s a rap track, but can\'t be sure. For example, a rap track with medium confidence can have "hip-hop, freestyle, drill, boom bap" in the tags, but not "rap". A track with low confidence literally means nothing in the metadata indicates that it\'s a rap track, however, YouTube returned it from a search that was rap-focused.',
-        text2: 'I\'ve implemented a gem score system that gives each track a score from 1 to 10 based on metadata quality. There is also a hidden score that is separate from the gem score. The hidden score has the sole purpose of ensuring the app could keep results varied without repeating the same artist in the same search.',
-      }
-    ],
-    details: [
-     {
-  label: 'Overview',
-  text: 'I built an app using the Youtube API that helps you look for underground music. The algorithm is meant to give you tracks that you’ve likely never heard before, just like you’re digging through crates of records at the back of a thrift shop. Just like Tinder, the app has a swiping feature that lets you quickly like or dislike tracks, or even mark a track as a “gem” if you really like a track.',
-
-text2: 'There are quick-action buttons you can press to search a song on various streaming platforms for you to save them to your personal library, as well as a playlist feature that saves to your local browser in case you wanted to organize your liked songs.',
-
-text3: 'The app rates tracks with a “Gem Score”, which is a ranking system that is meant to quantify quality. The score is weighted on track engagement, staying power (how well a track continues to perform over time), and other various indicators provided by the track’s metadata.'
-
-},
-{
-  label: 'Challenge',
-  text: 'The main issue was filtering out noise. In the app’s early stages, it would output YouTube shorts or Minecraft Let’s Play videos, so I had to figure out a way to have the track only provide music. Another problem was balancing the gem score system, and figuring out a meaning behind it. The main point of the gem score system is to find tracks that have good metadata. I had to build a robust system that not only filters out trash, but somehow quantify YouTube metadata in a way where it determines whether a track is actually music, and whether the track is worth listening to despite its low exposure.',
-  text2: 'So essentially, it comes down to: filtering out obvious garbage (YouTube shorts, gaming videos, etc.), building something that determines the likelihood that a video is actually music, and putting it all through a system that generates a one out of ten score on: how many views a track has (lower = more underground), engagement (likes and comments relative to views), how recent it is, whether it comes from a reliable source, and how strong the “this is actually music” signal is.'
-  
-},
-{
-  label: 'Solution',
-  text: 'Crates uses Youtube Topic channels as a strong quality signal. Filtering for topic-only channels got rid of a lot of junk and non-music content. Every track also has metadata that gives the algorithm more to work with, such as views, likes, comments, genre tags, release date, and miscellaneous information like record labels or related artists/composers',
- text2: 'Without these, it would be difficult to differentiate a house track from a country song. Using helper functions, I grabbed a few reference tracks that I liked that are underground (less than 1000 views) and ran them through the system to see what gem scores they got. Then over time, I tweaked the weights of different signals and filters to make sure that those reference tracks consistently got decently high gem scores.',
-
-},
-{
-  label: 'Result',
-  text: 'The result is a music discovery app that genuinely feels like digging through a decently curated record bin. Users can swipe through tracks using swipe mode, save tracks that they like, and skip ones that they do not. Even though the app is not perfect, it consistently surfaces music that feels underground, intentional and worth listening to.',
-},
-    ],
-  },
-  '03': {
-    id: '03',
-    title: 'Prompt Lab',
-    subtitle: 'AI prompt generator for faster, better results',
-    description: 'AI prompt generator for faster, better results.',
-    fullDescription: 'Prompt Lab is a web application that helps users craft better AI prompts through an intuitive, guided interface. It uses machine learning to suggest improvements and variations. The project page format leaves enough room for a fuller narrative, including product goals, design decisions, and results.',
-    overviewParagraphs: [
-      'Prompt Lab helps people get better results from AI systems without forcing them to learn prompt engineering from scratch. The interface guides the process while still leaving room for experimentation.',
-      'It is built to support richer project storytelling too, so the page can hold product thinking, implementation notes, and outcome-focused writing without turning into a cramped block of text.',
-    ],
-    technologies: ['REACT', 'NEXT.JS', 'AI/ML', 'API INTEGRATION'],
-    year: '2024',
-    role: 'Full Stack Developer',
-    link: '#',
-    image: null,
-    underConstruction: true,
-    detailImage: null,
-    gallery: [null, null, null],
     details: [
       {
-        label: 'Challenge',
-        text: 'Design an accessible interface for both beginners and advanced AI users.',
+        label: 'Problem',
+        text: 'Finding new music is a chore. You can browse SoundCloud playlists, or use Spotify\'s DJ, but one means digging through piles of junk and the other puts a weird guy in your ear talking to you while you are trying to listen. Both keep feeding you mainstream songs that sound like every other song. None of it feels built for someone who actually wants to find something new.',
+        text2: 'I deal with this first-hand. I listen to a lot of UK garage, old-school house, and deep house, and every algorithm I used kept handing me the safe, popular version of the genre. So the problem I set out to solve was narrow and personal: how do you surface music a person has genuinely never heard, without making them wade through garbage to get to it?',
       },
       {
-        label: 'Solution',
-        text: 'Built a progressive interface with helpful suggestions and templates, plus advanced options for power users.',
+        label: 'Research / Insight',
+        text: 'The thing I kept coming back to is that discovery tools are not really built to help you discover. They are built to keep you comfortable, so they lean on what is already popular. The people who actually like digging want the opposite. They want the grunt work removed but the control kept.',
+        text2: 'A couple of observations shaped the whole product. First, view count is a decent proxy for how underground a track is, since lower views usually means fewer people have found it. Second, YouTube is the single biggest pile of obscure uploads anywhere, full of vinyl rips and topic-channel releases you will not find cleanly on Spotify. The catch is that YouTube is also full of Shorts, gaming videos, and random junk, so the real design problem became separating actual music from noise using nothing but metadata.',
+        text3: 'I also kept thinking about the feeling I wanted, which was crate-digging at the back of a thrift shop. That image is where the swipe came from. Tinder already trained everyone to make a fast keep-or-skip judgment, so borrowing that interaction meant people could move through a lot of tracks without thinking about the interface at all.',
       },
       {
-        label: 'Result',
-        text: 'A popular tool used by thousands of AI enthusiasts to create better prompts and achieve better results.',
-      },
-    ],
-  },
-  '04': {
-    id: '04',
-    title: 'Frame Shift',
-    subtitle: 'Interactive motion experiments for web storytelling',
-    description: 'Interactive motion experiments for web storytelling.',
-    fullDescription: 'Frame Shift is a playground for motion-led narratives on the web. It combines timing systems, scroll choreography, and lightweight WebGL effects to make story sections feel cinematic without sacrificing performance. The case study breaks down animation architecture, pacing decisions, and optimization tradeoffs.',
-    overviewParagraphs: [
-      'Frame Shift explores how motion can carry meaning, not just decoration. Each transition is tied to structure and rhythm so the page feels intentional instead of noisy.',
-      'The implementation focuses on reusable timelines and predictable state changes. That keeps interactions smooth across devices while giving enough flexibility to iterate on storytelling beats quickly.',
-    ],
-    technologies: ['REACT', 'GSAP', 'WEBGL', 'VITE'],
-    year: '2025',
-    role: 'Creative Developer',
-    link: '#',
-    image: null,
-    detailImage: null,
-    gallery: [null, null, null],
-    details: [
-      {
-        label: 'Challenge',
-        text: 'Create rich motion interactions that feel cinematic while staying performant on typical laptops and phones.',
+        label: 'Design Process',
+        text: 'I started with the core loop before anything else: one track at a time, swipe right to keep, left to skip, mark it as a gem if it really hits. Everything else had to serve that loop.',
+        text2: 'The hard part was teaching the app what “good” even means when all it has is YouTube metadata. So I built a seed system. Each session generates an 8 to 16 digit number, and that number is not the results, it is the instructions for how to find them. The seed decides the style or genre to look for, the search terms to use (things like “official audio” or “vinyl rip”), the year range, and how results get ordered. It builds a little seedProfile with a style, format, context, year, and upload window. Each seed basically has a personality, so one might lean toward 2-step garage and another toward deep house, and the same seed shows you the same type of music without locking you to the exact same songs every time.',
+        text3: 'From that profile the app builds a search plan, something like "underground house vinyl rip, provided to YouTube by topic release, 2-step garage". It does not fire all of those at once. It runs the first one and only loads the next if you keep swiping. YouTube\'s Data API gives you 10,000 quota units a day and a single search.list call costs 100. If I ran six searches up front for every session, the app would burn through its budget fast and cost real money to keep alive. Lazy-loading one search at a time keeps it quick and keeps it free to run.',
+        text4: 'A single search comes back thin, just a list of videos, not enough to judge quality. So the app takes those video IDs and asks YouTube for the details: title, description, tags, view count, likes, comments, duration. Then it normalizes everything into a clean shape the front-end can render and runs it through a filter that tries to throw out anything that is not music. The tricky balance there is that plenty of real tracks describe themselves badly, so I had to tune the filter to drop obvious garbage without killing a good song just because the uploader was lazy with the metadata.',
+        text5: 'To tune the ranking, I grabbed a handful of reference tracks I personally love, all under a thousand views, and ran them through the system to see what they scored. Then I adjusted the weights over and over until those tracks reliably came back high. That gave me a ground truth to design against instead of guessing.',
       },
       {
-        label: 'Solution',
-        text: 'Built a modular timeline system with section-based triggers, then layered subtle WebGL accents and fallback states for lower-powered devices.',
+        label: 'Key Design Decisions',
+        text: 'The Gem Score, one to ten, is how I made “quality” something a user can actually see and trust. It weighs view count (lower means more underground), engagement (likes and comments relative to views), how recent the track is, whether it comes from a reliable source, and how strong the signal is that the thing is even music.',
+        text2: 'The most honest decision was the confidence system. The app cannot truly know that a “rap” track is actually rap, so instead of faking certainty I made it admit what it does not know, on three levels. High confidence means the metadata strongly says rap, like the word “rap” sitting right there in the tags. Medium means there are clues but no proof, say “hip-hop, freestyle, drill, boom bap” in the tags but never the word rap. Low means nothing in the metadata says rap at all, and the only reason it showed up is that YouTube returned it from a rap-focused search. Surfacing that uncertainty instead of hiding it is what keeps the app trustworthy.',
+        text3: 'I also leaned on YouTube Topic channels as a strong quality signal. Filtering toward topic-only channels cut out a huge amount of junk and non-music in one move. And there is a second, hidden score running underneath the Gem Score whose only job is to keep results varied, so the same artist does not show up three times in one session.',
       },
       {
-        label: 'Result',
-        text: 'A highly interactive story experience with smooth transitions and stable frame pacing across modern browsers.',
+        label: 'Final Solution',
+        text: 'What you get feels like flipping through a curated record bin. You swipe through tracks in swipe mode, keep the ones you like, skip the rest, and flag the real finds as gems.',
+        text2: 'There are quick-action buttons to jump a track over to the streaming platform of your choice so you can save it to your real library, plus a playlist feature that saves to your browser locally if you want to organize what you have liked. The whole thing is meant to be fast, curated, and easy to move through.',
+      },
+      {
+        label: 'Outcome',
+        text: 'It consistently surfaces music that feels underground and intentional, and my reference tracks land right where I expect them to. It is not perfect, but it reliably shows me songs I have never heard before, which is exactly the problem I started with.',
+      },
+      {
+        label: 'Reflection',
+        text: 'The limit I could not design around is that an app can never be fully sure a track is rap or house from metadata alone. Showing that uncertainty costs less than faking precision and losing a user’s trust the first time you are wrong, and next time I would design for it from the start instead of building the confidence system around a limit I had already hit.',
       },
     ],
   },

@@ -196,18 +196,46 @@ const Grainient = ({
     resizeObserver.observe(container)
     setSize()
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0
+    let running = false
+    let inView = true
     const startTime = performance.now()
     const loop = (time) => {
+      if (!running) return
       program.uniforms.iTime.value = (time - startTime) * 0.001
       renderer.render({ scene: mesh })
       raf = requestAnimationFrame(loop)
     }
-    raf = requestAnimationFrame(loop)
+
+    const syncLoop = () => {
+      const shouldRun = !reducedMotion && inView && !document.hidden
+      if (shouldRun && !running) {
+        running = true
+        raf = requestAnimationFrame(loop)
+      } else if (!shouldRun && running) {
+        running = false
+        cancelAnimationFrame(raf)
+      }
+    }
+
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting
+        syncLoop()
+      },
+      { rootMargin: '120px 0px' },
+    )
+    visibilityObserver.observe(container)
+    document.addEventListener('visibilitychange', syncLoop)
+    syncLoop()
 
     return () => {
+      running = false
       cancelAnimationFrame(raf)
       resizeObserver.disconnect()
+      visibilityObserver.disconnect()
+      document.removeEventListener('visibilitychange', syncLoop)
       try {
         container.removeChild(canvas)
       } catch {

@@ -6,12 +6,14 @@ const indexPath = path.join(distDir, 'index.html')
 const siteUrl = 'https://danielkolp.github.io'
 const defaultImage = `${siteUrl}/favicon.svg`
 
+// No 'about' shell: /about is not a route any more. The About block lives on
+// the front page, which the root index.html already describes.
 const routes = [
   {
-    path: 'about',
-    title: 'About Daniel Kolpakov | Vancouver Web Developer & New Media Designer',
+    path: 'resume',
+    title: 'Resume | Daniel Kolpakov, Vancouver Frontend Developer',
     description:
-      'About Daniel Kolpakov, a Vancouver new media designer and web developer focused on React, UX/UI, AI integration, creative coding, and 3D.',
+      'The resume of Daniel Kolpakov, a Vancouver frontend developer and product designer, read in the browser with every claim marked and linked to the work that backs it.',
     type: 'profile',
   },
   {

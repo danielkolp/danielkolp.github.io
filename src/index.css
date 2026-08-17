@@ -1,16 +1,178 @@
+
+
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('./assets/SourceSerif.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('./assets/SourceSerif4-Italic.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('./assets/SpaceGrotesk.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg-dark: #0a0a0a;
-  --bg-secondary: #151515;
-  --text-primary: #f5f1e8;
-  --text-secondary: rgba(245, 241, 232, 0.72);
-  --accent: #ff6a00;
-  --accent-secondary: #00b7ff;
-  --border: rgba(245, 241, 232, 0.12);
-  --border-strong: rgba(245, 241, 232, 0.24);
+  color-scheme: light;
+
+  --font-body: 'Source Serif 4', Georgia, serif;
+  --font-display: 'Source Serif 4';
+  --font-mono: 'Space Grotesk';
+
+  /* Two tiny ink echoes keep the edge just imperfect enough to feel printed
+     without making small copy look doubled. */
+  --text-grain:
+    0.16px 0.1px 0 color-mix(in srgb, currentColor 6%, transparent),
+    -0.11px 0.12px 0 color-mix(in srgb, currentColor 3%, transparent);
+
+  /* Uncoated paper, charcoal ink, and one restrained vermilion spot colour. */
+  --color-bg: 244 238 226;
+  --color-surface: 249 245 237;
+  --color-raised: 234 225 210;
+  --color-text-primary: 32 27 22;
+  --color-text-secondary: 80 69 58;
+  --color-text-muted: 111 95 78;
+  /* Rules are structure, not content, so they are tuned to be felt rather
+     than seen. `border` is the row-separator ink and sits close to the
+     paper; the earlier value (166 151 130) read as a drawn line competing
+     with the type it was meant to organise. */
+  --color-border: 203 192 175;
+  --color-border-strong: 66 54 42;
+  --color-accent: 188 65 42;
+  --color-accent-secondary: 45 88 102;
+  --color-accent-contrast: 249 245 237;
+
+  /* ---- Rules -------------------------------------------------------
+     Almost every structural edge on this site is a horizontal rule, so
+     rule weight has to carry hierarchy or it carries nothing. Two
+     weights, one ink, and they are far enough apart to read at a glance:
+
+       page — a structural edge. Between sections, framing a section head,
+              a meta table, a pull quote, a figure, a link underline.
+       item — a separator inside one of those. Rows, cells, caption ties.
+
+     Two rather than three on purpose. A first pass had a middle weight,
+     and on cream it composited to rgb(191,183,171) — lighter than the
+     row separator it was supposed to outrank. Three tiers of hairline is
+     more scale than a page this spare can actually show.
+
+     These replace a `3px double` top rule that four components declared
+     and only two ever rendered: `border-y border-line` in the JSX of the
+     others silently won, because Tailwind's utilities layer outranks the
+     components layer. The heaviest device on the page was appearing
+     essentially at random. Nothing doubles now.
+
+     `item` is deliberately identical to Tailwind's `border-line`, so the
+     dozens of `border-t border-line` row separators already in the JSX are
+     item weight by construction and there is only one value to keep in
+     step. Only page weight needs its own classes.
+
+     Both weights are re-tuned per theme rather than shared. A pale line on
+     near-black draws the eye far harder than a dark line on cream does at
+     the same contrast ratio, so dark carries a lower alpha — sharing one
+     value made the dark theme's rules shout.
+
+     `--rule-ink` exists so page weight can be painted as a background as
+     well as drawn as a border. The rules that animate themselves in are
+     pseudo-elements rather than borders — a border cannot be scaled from one
+     end — and they have to stay the same ink as the static ones or the page
+     would carry two different hairlines depending on whether you scrolled
+     past it or landed on it. ---------------------------------------------- */
+  --rule-ink: rgb(var(--color-border-strong) / 0.38);
+  --rule-page: 1px solid var(--rule-ink);
+  --rule-item: 1px solid rgb(var(--color-border));
+
+  --content-max: 87.5rem;
+  --page-gutter: clamp(1.25rem, 3.2vw, 2.5rem);
+  --section-space: clamp(4.5rem, 8vw, 7.5rem);
+  --editorial-gap: clamp(1rem, 2vw, 2rem);
+  --measure: 64ch;
+  --measure-wide: 76ch;
+
+  --bg-dark: #f4eee2;
+  --bg-secondary: #eae1d2;
+  --bg-raised: #f9f5ed;
+  --text-primary: #201b16;
+  --text-secondary: rgba(80, 69, 58, 0.9);
+
+  /* Accents are rationed (DESIGN.md / Caldera "colour as currency"):
+     --accent  drives action + shout, --accent-secondary is data + decoration. */
+  --accent: #bc412a;
+  --accent-secondary: #2d5866;
+
+  --border: rgba(120, 104, 84, 0.48);
+  --border-strong: rgba(66, 54, 42, 0.82);
+  --header-bg: rgba(244, 238, 226, 0.96);
+  --logo-filter: none;
+
+  /* One radius scale, and it is nearly square on purpose — this layout is
+     built from 1px rules, and a visible corner radius reads as a UI card
+     dropped onto a printed page. Anything rounder is the pill. */
+  --r-edge: 1px;
+  --r-pill: 999px;
+
+  /* The hero reel's plates. Ink in both themes rather than paper: the
+     wordmarks printed on them are white artwork, so they reverse out of the
+     plate the way a logo reverses out of a printed block. On cream this is
+     the page's own ink; on near-black it lifts to the raised ground so the
+     run still separates from the page behind it. The edge is the hairline
+     printed around each frame of the strip — a border light enough to read
+     against ink, which is the opposite of what a border does everywhere
+     else on this page. */
+  --reel-plate: 32 27 22;
+  --reel-edge: 94 84 70;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --text-grain:
+    0.14px 0.09px 0 color-mix(in srgb, currentColor 4%, transparent),
+    -0.09px 0.1px 0 color-mix(in srgb, currentColor 2%, transparent);
+
+  --color-bg: 24 22 19;
+  --color-surface: 32 29 25;
+  --color-raised: 43 38 31;
+  --color-text-primary: 239 230 214;
+  --color-text-secondary: 192 181 163;
+  --color-text-muted: 151 138 120;
+  --color-border: 54 48 41;
+  --color-border-strong: 167 149 126;
+  --rule-ink: rgb(var(--color-border-strong) / 0.34);
+  --color-accent: 223 101 75;
+  --color-accent-secondary: 104 151 163;
+  --color-accent-contrast: 24 22 19;
+
+  --bg-dark: #181613;
+  --bg-secondary: #201d19;
+  --bg-raised: #2b261f;
+  --text-primary: #efe6d6;
+  --text-secondary: rgba(239, 230, 214, 0.78);
+  --accent-secondary: #6897a3;
+  --border: rgba(192, 181, 163, 0.28);
+  --border-strong: rgba(239, 230, 214, 0.54);
+  --header-bg: rgba(24, 22, 19, 0.96);
+  --logo-filter: invert(1);
+
+  --reel-plate: 43 38 31;
+  --reel-edge: 108 97 81;
 }
 
 @layer base {
@@ -20,11 +182,65 @@
 
   html {
     scroll-behavior: smooth;
+    /* Clears the sticky header when a #hash lands on a section. Snapping is
+       gone with the old section stack — the stripped page is a continuous
+       read, and proximity snap only fought the scroll. */
+    scroll-padding-top: 5rem;
   }
 
   body {
-    @apply m-0 bg-[#0a0a0a] font-sans text-[#f5f1e8] antialiased;
-    letter-spacing: 0.02em;
+    @apply m-0 bg-site font-sans text-primary antialiased;
+    letter-spacing: 0.01em;
+    font-optical-sizing: auto;
+    text-shadow: var(--text-grain);
+    text-rendering: optimizeLegibility;
+    transition:
+      background-color 220ms ease,
+      color 220ms ease;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html.theme-transitioning,
+    html.theme-transitioning *,
+    html.theme-transitioning *::before,
+    html.theme-transitioning *::after {
+      /* The View Transition snapshot must capture the completed palette. If
+         these properties interpolate here, dark mode's pale ink can be baked
+         into the new light-mode frame. The circular reveal supplies the
+         motion; the theme values themselves switch atomically. */
+      transition: none !important;
+    }
+
+    html.theme-transitioning::view-transition-old(root),
+    html.theme-transitioning::view-transition-new(root) {
+      animation-duration: 620ms;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      mix-blend-mode: normal;
+    }
+
+    html.theme-transitioning::view-transition-old(root) {
+      animation: none;
+    }
+
+    html.theme-transitioning::view-transition-new(root) {
+      animation-name: themeClipReveal;
+      clip-path: circle(0 at var(--theme-transition-x, 50vw) var(--theme-transition-y, 50vh));
+    }
+
+    @keyframes themeClipReveal {
+      to {
+        clip-path: circle(var(--theme-transition-radius, 150vmax) at var(--theme-transition-x, 50vw) var(--theme-transition-y, 50vh));
+      }
+    }
+  }
+
+  /* Source Serif 4 carries a variable optical-size axis; browsers drive it
+     automatically from the rendered size while the supplied italic stays true. */
+  h1,
+  h2,
+  h3 {
+    font-optical-sizing: auto;
+    letter-spacing: -0.012em;
   }
 
   a {
@@ -38,5 +254,1666 @@
 
   #root {
     min-height: 100vh;
+    position: relative;
+    isolation: isolate;
+  }
+
+  ::selection {
+    color: rgb(var(--color-accent-contrast));
+    background: rgb(var(--color-accent));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-accent));
+    outline-offset: 4px;
+  }
+}
+
+@layer components {
+  .page-shell {
+    width: 100%;
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+
+  .editorial-section {
+    border-top: var(--rule-page);
+    padding-block: var(--section-space);
+  }
+
+  .editorial-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--editorial-gap);
+  }
+
+  .editorial-kicker,
+  .editorial-folio {
+    margin: 0;
+    color: rgb(var(--color-text-muted));
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .editorial-folio {
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
+  }
+
+  .editorial-section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.85rem;
+    border-bottom: var(--rule-page);
+  }
+
+  .editorial-lede {
+    max-width: 34ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.6vw, 2.35rem);
+    font-weight: 400;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+
+  .editorial-copy {
+    max-width: var(--measure);
+    margin: 0;
+    color: rgb(var(--color-text-secondary));
+    font-family: var(--font-body);
+    font-size: clamp(1.02rem, 1.15vw, 1.12rem);
+    line-height: 1.72;
+  }
+
+  .editorial-figure {
+    margin: 0;
+    padding: clamp(0.25rem, 0.6vw, 0.45rem);
+    border: var(--rule-page);
+    background: rgb(var(--color-surface) / 0.46);
+  }
+
+  .editorial-figure img,
+  .editorial-figure video {
+    width: 100%;
+  }
+
+  .editorial-plate {
+    overflow: hidden;
+    border: var(--rule-page);
+    border-radius: var(--r-edge);
+    background: rgb(var(--color-surface) / 0.35);
+  }
+
+  .editorial-plate img {
+    filter: saturate(0.82) contrast(1.025);
+    transition: filter 260ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .editorial-plate:hover img,
+  .editorial-plate:focus-within img {
+    filter: saturate(1) contrast(1.04);
+  }
+
+  .editorial-caption {
+    display: grid;
+    grid-template-columns: minmax(3.75rem, auto) minmax(0, 1fr);
+    gap: 1rem;
+    /* No tie rule. A caption already has the plate's own edge directly
+       above it; a hairline between the two is a second edge for one join. */
+    margin-top: 0.6rem;
+    color: rgb(var(--color-text-muted));
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    line-height: 1.5;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .editorial-meta {
+    display: grid;
+    border-top: var(--rule-page);
+    border-bottom: var(--rule-page);
+  }
+
+  .editorial-meta > * {
+    min-width: 0;
+    padding-block: 1rem;
+    border-bottom: var(--rule-item);
+  }
+
+  .editorial-meta > *:last-child {
+    border-bottom: 0;
+  }
+
+  .editorial-pullquote {
+    margin: 0;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+    border-top: var(--rule-page);
+    border-bottom: var(--rule-page);
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 3vw, 3rem);
+    font-style: italic;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+
+  .editorial-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-block: 0.35rem;
+    border-bottom: var(--rule-page);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.4;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: color 180ms ease, border-color 180ms ease;
+  }
+
+  .editorial-link:hover,
+  .editorial-link:focus-visible {
+    color: rgb(var(--color-accent));
+    border-color: rgb(var(--color-accent));
+  }
+
+  .editorial-colophon {
+    border-top: var(--rule-page);
+    border-bottom: var(--rule-page);
+  }
+
+  .editorial-colophon > * {
+    min-width: 0;
+  }
+}
+
+/* Page and block weight need classes because the JSX reaches for them
+   directly; item weight is already Tailwind's `border-line`. In the
+   utilities layer and declared after `@tailwind utilities`, so they win
+   against a stray `border-t border-line` rather than losing to it — which
+   is exactly how the old double rule got silently erased. */
+@layer utilities {
+  .rule-page-t {
+    border-top: var(--rule-page);
+  }
+
+  .rule-page-b {
+    border-bottom: var(--rule-page);
+  }
+
+}
+
+@media (max-width: 767px) {
+  .editorial-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editorial-grid > * {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+.page-fade {
+  position: relative;
+  z-index: 1;
+}
+
+/* Paper belongs under the ink. Keeping this pass below the routed content
+   prevents its stationary fibres from masking WarpText's moving ink texture. */
+.grain-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  contain: strict;
+}
+
+.grain-overlay__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Texture over a forced-colors surface is noise in the literal sense. */
+@media (forced-colors: active) {
+  .grain-overlay {
+    display: none;
+  }
+
+  body {
+    text-shadow: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Motion system — one shared "arrival" grammar across every page.
+ * Easing token: cubic-bezier(0.22, 1, 0.36, 1) (refined ease-out).
+ * Everything here is gated behind prefers-reduced-motion.
+ * ------------------------------------------------------------------ */
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  background: rgb(var(--color-accent));
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ *
+ * Front-page primitives — the stripped page is built from three parts:
+ * a hairline, a mono label, and a link that draws its own underline.
+ * Everything here resolves to a sharp 1px edge; nothing feathers.
+ * ------------------------------------------------------------------ */
+
+/* ---- The rule that draws itself -----------------------------------
+   One rule per section, and it sits under the heading. Everything else
+   that used to divide this page — a rule at the top of every section, a
+   second rule bracketing every heading, a separator under every work row,
+   four more around the fact list, margin rules down both sides of the type
+   area — was structure being stated over and over in the same voice until
+   none of it meant anything. Sections are separated by white space now.
+   The rules that are left each mark something the space cannot.
+
+   Borders cannot be scaled from one end, so the drawn rule is a
+   pseudo-element painted in `--rule-ink` and the real border goes
+   transparent underneath it. Under reduced motion it is simply already
+   drawn. ------------------------------------------------------------ */
+.editorial-section-head.rule-draw {
+  position: relative;
+  border-bottom-color: transparent;
+}
+
+.editorial-section-head.rule-draw::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--rule-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .editorial-section-head.rule-draw::after {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .editorial-section-head.rule-draw.is-visible::after {
+    transform: scaleX(1);
+  }
+}
+
+/* ---- Tools strip ----------------------------------------------------
+   The tools used to be twelve rules with words on them down a column of
+   /about. That page is gone, and a list of names is not what a tool list
+   is for anyway — you recognise these by their marks faster than you read
+   them. So: one run of glyphs, moving slowly enough to read while it
+   moves, banded top and bottom by the page's own hairline.
+
+   The track holds the same run twice and travels exactly half its width,
+   which puts the copy where the original started and closes the loop with
+   no seam to time. Speed is set by `--tools-marquee-duration` rather than
+   a hard value, because the right speed is a function of how long the run
+   is, not of taste.
+
+   Motion scaled to what this is: a strip of 22px marks in a footer band
+   should drift, not race. Hovering or tabbing into it stops the drift so
+   a mark can be read still.
+
+   No mask fade at the edges. A gradient mask on a strip of hard-edged
+   glyphs softens the one thing these marks have going for them, and on
+   the grained paper ground it reads as a smudge rather than a fade. The
+   run is clipped by the band's own edge instead. ------------------- */
+.tools-marquee {
+  --tools-marquee-duration: 56s;
+  position: relative;
+  overflow: hidden;
+  border-top: var(--rule-page);
+  border-bottom: var(--rule-page);
+}
+
+.tools-marquee__track {
+  display: flex;
+  width: max-content;
+}
+
+.tools-marquee__run {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 7.75rem, not 9: at 9 the 22px mark sat in the middle of a lot of nothing
+   and the strip read as a table of contents with pictures. The cell is now
+   only a bit wider than the longest label under it, so the marks are what
+   the band is made of. */
+.tools-marquee__cell {
+  display: grid;
+  place-items: center;
+  gap: 0.7rem;
+  width: 7.75rem;
+  padding-block: clamp(1.25rem, 2.2vw, 1.7rem);
+  border-right: var(--rule-item);
+  color: rgb(var(--color-text-secondary));
+}
+
+.tools-marquee__glyph {
+  display: grid;
+  place-items: center;
+  height: 1.9rem;
+  font-size: 1.7rem;
+  line-height: 1;
+  /* The lift is 2px. These are 22px marks in a passing strip: the point is
+     that the one under the pointer separates from the run, not that it
+     performs. */
+  transition: color 200ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Two letters set at the same optical weight as the brand marks beside
+   them, so the three tools with no shippable glyph sit in the run rather
+   than beside it. */
+.tools-marquee__mark {
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.tools-marquee__label {
+  color: rgb(var(--color-text-muted));
+  font-size: 0.6rem;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: color 200ms ease;
+}
+
+.tools-marquee__cell:hover .tools-marquee__glyph {
+  color: rgb(var(--color-text-primary));
+  transform: translateY(-2px);
+}
+
+.tools-marquee__cell:hover .tools-marquee__label {
+  color: rgb(var(--color-text-secondary));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tools-marquee__track {
+    animation: tools-marquee-drift var(--tools-marquee-duration) linear infinite;
+  }
+
+  .tools-marquee:hover .tools-marquee__track,
+  .tools-marquee:focus-within .tools-marquee__track {
+    animation-play-state: paused;
+  }
+}
+
+/* Without the drift the run is simply longer than the page, so it becomes
+   what it already is underneath: a horizontal scroller. */
+@media (prefers-reduced-motion: reduce) {
+  .tools-marquee {
+    overflow-x: auto;
+  }
+}
+
+@keyframes tools-marquee-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ---- The plate prints itself in ------------------------------------
+   A clip wipe down the frame, so the image arrives the way ink meets
+   paper: every edge in it is a hard edge for the whole of the reveal.
+   Nothing fades, nothing blurs.
+
+   `.reveal` normally carries its own fade-and-lift; on a wiping plate that
+   would be two entrances for one element, so the pair are cancelled here
+   and the observer's `is-visible` is used only to start the wipe. ---- */
+.reveal.print-wipe {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .print-wipe > :first-child {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 1s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  }
+
+  .print-wipe.is-visible > :first-child {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ---- Letters focusing in -------------------------------------------
+   The About copy arrives a letter at a time, each one resolving out of a
+   blur rather than switching on. The stagger is short enough that what
+   you read is a wave crossing the paragraph, not individual letters
+   being waited for.
+
+   Every letter holds its final position from the first frame, because
+   only `opacity` and `filter` are touched — no transform, no width
+   change. Nothing reflows while it runs, so the paragraph never rewraps
+   under the reader mid-sentence.
+
+   Filled `backwards` rather than `forwards`, which is what makes it land
+   properly crisp. Under `forwards` the animation retains its end value,
+   and a retained `filter` — even `blur(0)`, even written as `none` — is
+   still a declared filter, so every span keeps its own compositing layer
+   and its text stays greyscale-antialiased instead of subpixel-
+   antialiased. Two hundred and sixty-odd letters would each settle a
+   shade softer than the copy around them, which is the one thing a blur
+   on type must not do. `backwards` fills only the waiting half, ahead of
+   each letter's delay; once a letter has run, nothing is retained and it
+   falls back to being ordinary text. Blurred on the way in, untouched at
+   rest.
+
+   Hiding is therefore keyed off `:not(.is-visible)` rather than a base
+   rule on the letters, so there is no hidden state left over for the
+   animation to have to undo.
+
+   Like `.print-wipe`, this borrows the observer's `is-visible` and cancels
+   `.reveal`'s own fade-and-lift so the element has one entrance, not two.
+
+   Both halves sit inside the reduced-motion guard on purpose.
+   RevealObserver returns early for those users and never adds
+   `is-visible`, so any hiding done outside the guard would be permanent —
+   the copy would simply never appear. -------------------------------- */
+.reveal.fade-letters {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fade-letters:not(.is-visible) .fade-letter {
+    opacity: 0;
+    filter: blur(5px);
+  }
+
+  .fade-letters.is-visible .fade-letter {
+    animation: fade-letter-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--letter-start, 0ms) + var(--i) * var(--letter-step, 5ms));
+  }
+}
+
+@keyframes fade-letter-in {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+/* ---- Line art on paper ---------------------------------------------
+   The drawing is black ink on a white ground, which on cream is a white
+   box with a picture in it. `multiply` drops the ground out and leaves the
+   ink sitting on the page's own texture, the way a printed illustration
+   actually behaves.
+
+   Dark mode inverts first — white ink on black — and then `screen` does
+   the mirror job, dropping the now-black ground out instead. Without the
+   blend, `invert(1)` alone would put a pure #000 panel in the middle of a
+   #181613 page. ------------------------------------------------------ */
+.plate-ink {
+  filter: var(--plate-filter, none);
+  mix-blend-mode: var(--plate-blend, multiply);
+  transition: filter 220ms ease;
+}
+
+[data-theme='dark'] .plate-ink {
+  --plate-filter: invert(1);
+  --plate-blend: screen;
+}
+
+/* Blending against a printed ground has nothing to composite with when the
+   user has asked the OS for plain colours. */
+@media (forced-colors: active) {
+  .plate-ink {
+    filter: none;
+    mix-blend-mode: normal;
+  }
+}
+
+/* ---- Drop cap ------------------------------------------------------
+   An illuminated initial, set in the display face and in the spot colour.
+   This is the one decorative use of the accent on the whole site; every
+   other instance of it marks something you can act on, and one letter in a
+   page of ink is the amount of that a rationed colour can afford.
+
+   Fitted by its two edges rather than by eye. `padding-top` sets where the
+   glyph's baseline lands: at 0.07em the M finished about 5px clear of the
+   second line's baseline, so the initial floated above the text it was meant
+   to be set into. The right margin was doing the same thing sideways — 0.09em
+   on top of the M's own sidebearing opened a gap wide enough to read as a
+   word space before "ost".
+
+   Box height stays under two lines of body copy (0.76 + 0.15 = 0.91em of a
+   3.1em letter, against 2 × 1.62em of text), which is what keeps the third
+   line clearing the float instead of wrapping around it. --------------- */
+.dropcap::first-letter {
+  float: left;
+  margin: 0 0.03em 0 0;
+  padding-top: 0.15em;
+  color: rgb(var(--color-accent));
+  font-family: var(--font-display);
+  font-size: 3.1em;
+  font-weight: 400;
+  line-height: 0.76;
+}
+
+/* Underline sweeps in from the left, retracts to the right. Colour is left to
+   the caller so the accent stays rationed to genuine actions. */
+.link-sweep {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 2px;
+}
+
+.link-sweep::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-sweep:hover::after,
+.link-sweep:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Hovering the list recedes every row but the one under the cursor. Done in
+   CSS rather than React state so the row's className never changes — see the
+   note in WorkIndex.jsx about RevealObserver writing `is-visible` to the DOM.
+   Declared after `.reveal.is-visible` so it wins the equal-specificity tie. */
+/* Work-index row: the hairline under the row re-draws itself in accent on
+   hover. One orange line is the whole hover treatment — no fill, no shadow. */
+.rolling-work-list {
+  border-top: var(--rule-page);
+}
+
+.rolling-work-row {
+  --rolling-line: clamp(3.65rem, 16vw, 5.5rem);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem 0.9rem;
+  padding: clamp(1.5rem, 5vw, 2.2rem) 0;
+  border-bottom: var(--rule-page);
+  color: rgb(var(--color-text-primary));
+  text-decoration: none;
+}
+
+.rolling-work-row::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: rgb(var(--color-accent));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rolling-work-row:hover::after,
+.rolling-work-row:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.rolling-work-folio {
+  grid-column: 1;
+  grid-row: 1;
+  color: rgb(var(--color-text-muted));
+  white-space: nowrap;
+}
+
+.rolling-work-main {
+  min-width: 0;
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.rolling-work-title-stage {
+  position: relative;
+  height: var(--rolling-line);
+  margin-inline: -0.12em;
+  padding-inline: 0.12em;
+  overflow: hidden;
+}
+
+.rolling-work-title-stack {
+  position: relative;
+  height: 100%;
+}
+
+.rolling-work-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  height: var(--rolling-line);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.35rem, 11vw, 4.4rem);
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.rolling-work-title--rest {
+  color: rgb(var(--color-text-primary));
+  font-style: normal;
+  opacity: 1;
+}
+
+.rolling-work-title--active {
+  color: rgb(var(--color-accent));
+  font-style: italic;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rolling-work-row:focus-visible .rolling-work-title--rest {
+  color: rgb(var(--color-accent));
+  opacity: 0;
+}
+
+.rolling-work-row:focus-visible .rolling-work-title--active {
+  opacity: 1;
+}
+
+.rolling-work-row:focus-visible .rolling-work-preview {
+  opacity: 1;
+  transform: none;
+}
+
+.rolling-work-row:focus-visible .rolling-work-preview__image {
+  filter: none;
+}
+
+.rolling-work-row:focus-visible .rolling-work-meta {
+  opacity: 0;
+}
+
+.rolling-work-row:focus-visible .rolling-work-arrow {
+  color: rgb(var(--color-accent));
+  transform: translate(3px, -3px);
+}
+
+.rolling-work-subtitle {
+  max-width: 55ch;
+  margin-top: 0.85rem;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.rolling-work-meta {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  justify-self: end;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
+
+.rolling-work-arrow {
+  grid-column: 3;
+  grid-row: 1;
+  color: rgb(var(--color-text-muted));
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 0.8;
+}
+
+.rolling-work-preview {
+  display: none;
+}
+
+.rolling-work-mobile-plate {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: block;
+}
+
+.rolling-work-technologies {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1024px) {
+  .rolling-work-row {
+    --rolling-line: clamp(5rem, 6.8vw, 7rem);
+    grid-template-columns: 3.25rem minmax(0, 1fr) clamp(12rem, 19vw, 18rem) 1.25rem;
+    align-items: center;
+    gap: clamp(1rem, 2vw, 2rem);
+    padding: 0.9rem 0;
+  }
+
+  .rolling-work-folio {
+    grid-column: 1;
+    align-self: center;
+  }
+
+  .rolling-work-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .rolling-work-title {
+    font-size: clamp(3.1rem, 5.6vw, 5.9rem);
+  }
+
+  .rolling-work-subtitle {
+    display: none;
+  }
+
+  .rolling-work-meta {
+    z-index: 0;
+    grid-column: 3;
+    grid-row: 1;
+    align-self: stretch;
+    justify-self: stretch;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-block: 0.7rem;
+    text-align: right;
+  }
+
+  .rolling-work-preview {
+    z-index: 1;
+    grid-column: 3;
+    grid-row: 1;
+    display: block;
+    height: var(--rolling-line);
+    overflow: hidden;
+    border: 1px solid rgb(var(--color-border));
+    background: rgb(var(--color-surface));
+    opacity: 0;
+    transform: rotate(2deg) scale(0.94);
+    transform-origin: center;
+  }
+
+  .rolling-work-preview__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(0.95) saturate(0.45) contrast(0.94);
+  }
+
+  .rolling-work-arrow {
+    grid-column: 4;
+    align-self: center;
+    justify-self: end;
+  }
+
+  .rolling-work-mobile-plate,
+  .rolling-work-technologies {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rolling-work-title {
+    will-change: opacity;
+    transition:
+      opacity 460ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .rolling-work-preview {
+    transition:
+      opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .rolling-work-preview__image {
+    transition: filter 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .rolling-work-meta {
+    transition: opacity 260ms ease;
+  }
+
+  .rolling-work-arrow {
+    transition:
+      color 260ms ease,
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .rolling-work-row:hover .rolling-work-title--rest {
+    color: rgb(var(--color-accent));
+    opacity: 0;
+  }
+
+  .rolling-work-row:hover .rolling-work-title--active {
+    opacity: 1;
+  }
+
+  .rolling-work-row:hover .rolling-work-preview {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rolling-work-row:hover .rolling-work-preview__image {
+    filter: none;
+  }
+
+  .rolling-work-row:hover .rolling-work-meta {
+    opacity: 0;
+  }
+
+  .rolling-work-row:hover .rolling-work-arrow {
+    color: rgb(var(--color-accent));
+    transform: translate(3px, -3px);
+  }
+}
+
+@media (min-width: 1024px) and (hover: none), (min-width: 1024px) and (pointer: coarse) {
+  .rolling-work-preview {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rolling-work-meta {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rolling-work-title,
+  .rolling-work-preview,
+  .rolling-work-preview__image,
+  .rolling-work-meta,
+  .rolling-work-arrow,
+  .rolling-work-row::after {
+    transition: none;
+  }
+
+  .rolling-work-row:hover .rolling-work-title--rest {
+    opacity: 0;
+  }
+
+  .rolling-work-row:hover .rolling-work-title--active {
+    opacity: 1;
+  }
+
+  .rolling-work-row:hover .rolling-work-preview,
+  .rolling-work-row:focus-visible .rolling-work-preview {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rolling-work-row:hover .rolling-work-preview__image,
+  .rolling-work-row:focus-visible .rolling-work-preview__image {
+    filter: none;
+  }
+
+  .rolling-work-row:hover .rolling-work-meta,
+  .rolling-work-row:focus-visible .rolling-work-meta {
+    opacity: 0;
+  }
+}
+
+/* The rows carry no separator of their own. Four hairlines under four
+   titles said nothing that the space between them was not already saying,
+   and they were competing with the one line in this list that does mean
+   something — the accent rule above, which is now the only rule the work
+   index ever draws. */
+
+/* ------------------------------------------------------------------ *
+ * Mobile masthead menu.
+ *
+ * The phone header is a disclosure rather than a compressed desktop nav.
+ * Its ruled rows fill the available sheet, while the opaque paper ground
+ * keeps the page beneath from competing with the navigation.
+ * ------------------------------------------------------------------ */
+html.mobile-menu-open,
+html.mobile-menu-open body {
+  overflow: hidden;
+}
+
+.mobile-primary-menu {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(4.5rem, 1fr));
+  height: calc(100vh - 4.25rem);
+  height: calc(100dvh - 4.25rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-bottom: var(--rule-page);
+  background: rgb(var(--color-bg));
+}
+
+.mobile-menu-link {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 1rem 1.25rem;
+  border-bottom: var(--rule-page);
+  overflow: hidden;
+}
+
+.mobile-menu-link::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: rgb(var(--color-accent));
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-menu-link__folio,
+.mobile-menu-link__arrow {
+  color: rgb(var(--color-text-muted));
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  line-height: 1;
+  letter-spacing: 0.16em;
+}
+
+.mobile-menu-link__label {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 13vw, 4.5rem);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+}
+
+.mobile-menu-link__arrow {
+  font-size: 0.9rem;
+  transition:
+    color 200ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-menu-link:hover,
+.mobile-menu-link:focus-visible,
+.mobile-menu-link[aria-current] {
+  color: rgb(var(--color-accent));
+}
+
+.mobile-menu-link:hover::before,
+.mobile-menu-link:focus-visible::before,
+.mobile-menu-link[aria-current]::before {
+  transform: scaleY(1);
+}
+
+.mobile-menu-link:hover .mobile-menu-link__arrow,
+.mobile-menu-link:focus-visible .mobile-menu-link__arrow {
+  color: rgb(var(--color-accent));
+  transform: translateX(0.25rem);
+}
+
+@media (min-width: 768px) {
+  .mobile-primary-menu {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .mobile-primary-menu {
+    animation: mobileMenuReveal 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes mobileMenuReveal {
+    from {
+      opacity: 0;
+      transform: translateY(-0.75rem);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * The hero's closing strip.
+ *
+ * Two mono labels that used to be a pulsing 6px circle and a tick sliding
+ * along a rule on a 2.4s loop — a status LED and a marquee, both foreign
+ * to a page otherwise built entirely from set type and ink rules, and the
+ * only two infinite animations on the site. The dot was also the only
+ * round thing outside the resume viewer, on a page whose radius token is
+ * 1px.
+ *
+ * They are replaced by the same material as everything else — a rule —
+ * with its POSITION carrying the meaning. Above the label is a state you
+ * are being told. Below the label is where every link on this site draws
+ * its underline, so below means you can act on it.
+ * ------------------------------------------------------------------ */
+
+/* The two bands that carry the hero's scroll depth. The offsets arrive as
+   custom properties set on the section by Motion, so these stay plain
+   elements and the variant tree that staggers each line in is left alone. */
+.hero-name {
+  transform: translateY(var(--hero-name-y, 0px));
+}
+
+.hero-deck {
+  transform: translateY(var(--hero-deck-y, 0px));
+}
+
+/* The masthead line that opens the sheet, and the rule that closes it. Same
+   two-cell row, same mono, at opposite ends of the hero. */
+.hero-dateline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: var(--rule-page);
+  opacity: 0;
+}
+
+.hero-fold {
+  border-top: var(--rule-page);
+}
+
+/* State: the accent rule sits above. */
+.hero-status {
+  position: relative;
+  padding-top: 0.95rem;
+}
+
+.hero-status::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.25rem;
+  height: 2px;
+  background: rgb(var(--color-accent));
+  transform-origin: left center;
+}
+
+/* Action: the rule sits below, and goes accent on hover like every other
+   link. The arrow is ↓ rather than the site's ↗ because this one moves you
+   down the page instead of away from it. */
+.hero-jump {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding-bottom: 0.8rem;
+  border-bottom: var(--rule-page);
+  transition:
+    color 200ms ease,
+    border-color 200ms ease;
+}
+
+.hero-jump:hover,
+.hero-jump:focus-visible {
+  color: rgb(var(--color-accent));
+  border-bottom-color: rgb(var(--color-accent));
+}
+
+.hero-jump__arrow {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-jump:hover .hero-jump__arrow,
+.hero-jump:focus-visible .hero-jump__arrow {
+  transform: translateY(3px);
+}
+
+/* ------------------------------------------------------------------ *
+ * The project reel, and what it does to the type beside it.
+ *
+ * The reel is a WebGL ribbon (HeroCarousel) that runs the height of the
+ * hero and bleeds off the right edge of the sheet. It only exists where
+ * there is a column free for it — 1280px and up, on a machine that gave
+ * us WebGL2 — and the section publishes that as `data-reel`, because it
+ * decides how the name and the statement sit:
+ *
+ *   off — the two pair off on a shared baseline, the statement filling
+ *         the right side of the sheet, as they did before the reel.
+ *   on  — the type keeps to its own column and the statement stacks
+ *         under the name, indented to the column's right edge.
+ *
+ * Both live here rather than as breakpoint utilities in the JSX, since
+ * neither is a property of the viewport alone.
+ * ------------------------------------------------------------------ */
+.hero {
+  /* The reel runs off the right margin. Without this the bleed would
+     widen the document instead of leaving it. */
+  overflow-x: clip;
+}
+
+.hero-body,
+.hero-fold {
+  position: relative;
+  z-index: 1;
+}
+
+/* The reel's stand-in below 1280px. Scroll-snap does upstairs' drag physics
+   for free, so the only thing worth styling is the chrome: the scrollbar is
+   hidden because the plate running off the right gutter is the affordance,
+   and the strip keeps its own momentum on iOS. */
+.hero-strip {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.hero-strip::-webkit-scrollbar {
+  display: none;
+}
+
+/* Same ground and hairline the reel gives its plates, for the same reason:
+   the wordmarks are white artwork, so the plate has to be ink in both themes
+   or there is nothing to reverse out of. */
+.hero-strip__plate {
+  background: rgb(var(--reel-plate));
+  border: 1px solid rgb(var(--reel-edge));
+}
+
+/* The type layer covers the reel's column at full width even though its
+   ink does not, so it hands its pointer events back. The reel is dragged,
+   and a drag that lands on an invisible box is a reel that does not move.
+   Everything that is actually a target takes them back below. */
+.hero[data-reel='on'] .hero-body,
+.hero[data-reel='on'] .hero-fold {
+  pointer-events: none;
+}
+
+.hero[data-reel='on'] .hero-copy,
+.hero[data-reel='on'] .hero-fold > * {
+  pointer-events: auto;
+}
+
+.hero-reel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* Right edge of the sheet plus a 2.5rem bleed — the hero's own gutter —
+     so the ribbon runs off the page. Past the 1400px measure it follows
+     the content rather than the window, or it would drift into its own
+     margin and leave the type behind. */
+  right: calc(max(0px, (100% - 87.5rem) / 2) - 1rem);
+  width: clamp(28rem, 50%, 52rem);
+  z-index: 0;
+}
+
+.hero-reel__stage {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+
+.hero-reel__stage[data-dragging] {
+  cursor: grabbing;
+}
+
+/* The live plate's readout sits in the hero's ruled closing strip. Keeping it
+   in normal flow reserves its space, so the viewport-relative reel can never
+   carry the label across the name or deck at wide screen sizes. */
+.hero-reel__readout {
+  width: 11.5rem;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: rgb(var(--color-text-muted));
+}
+
+.hero-reel__tick {
+  width: 1.25rem;
+  height: 2px;
+  margin-top: 0.45em;
+  background: rgb(var(--color-accent));
+}
+
+.hero-reel__lines {
+  display: grid;
+  gap: 0.36rem;
+}
+
+.hero-reel__title {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: rgb(var(--color-text-primary));
+  transition: color 200ms ease;
+}
+
+/* Whatever is left of the gutter once the title has had its width — long
+   titles get a short tie rather than a wrapped line. */
+.hero-reel__lead {
+  flex: 1 1 auto;
+  min-width: 0.75rem;
+  height: 1px;
+  background: var(--rule-ink);
+}
+
+.hero-reel__readout:hover .hero-reel__title,
+.hero-reel__readout:focus-visible .hero-reel__title {
+  color: rgb(var(--color-accent));
+}
+
+@media (min-width: 1280px) {
+  .hero[data-reel='off'] .hero-copy {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 3rem;
+  }
+
+  .hero[data-reel='off'] .hero-deck {
+    flex-shrink: 0;
+    width: 28rem;
+    margin-top: 0;
+    margin-bottom: 0.55rem;
+  }
+
+  .hero[data-reel='on'] .hero-copy {
+    width: min(48%, 44rem);
+  }
+
+  .hero[data-reel='on'] .hero-deck {
+    max-width: 27rem;
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Drawn once, on the hero's entrance, at the scale of the mark itself.
+     A 36px rule gets a 36px gesture — not a loop that runs forever. */
+  .hero-status::before {
+    animation: heroRuleDraw 560ms cubic-bezier(0.22, 1, 0.36, 1) 900ms both;
+  }
+
+  @keyframes heroRuleDraw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* The hero's two full-width rules are the top and bottom edge of the
+     sheet, so the page opens by drawing them: the masthead rule out of the
+     left margin as the type arrives, the closing rule back out of the right
+     once it has landed. Same gesture as a section head, at the scale of the
+     page instead of the scale of a heading. */
+  .hero-dateline,
+  .hero-fold {
+    position: relative;
+  }
+
+  .hero-dateline {
+    border-bottom-color: transparent;
+  }
+
+  .hero-fold {
+    border-top-color: transparent;
+  }
+
+  .hero-dateline::after,
+  .hero-fold::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--rule-ink);
+  }
+
+  .hero-dateline::after {
+    bottom: -1px;
+    transform-origin: left center;
+    animation: heroRuleDraw 900ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+  }
+
+  .hero-fold::before {
+    top: -1px;
+    transform-origin: right center;
+    animation: heroRuleDraw 900ms cubic-bezier(0.22, 1, 0.36, 1) 760ms both;
+  }
+
+  /* The reel's caption arrives the way every other line in this hero does:
+     up out of a clipped box, so the glyph edges stay sharp instead of
+     fading in through the paper. */
+  .hero-reel__lines {
+    animation: reelCaption 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes reelCaption {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .page-fade {
+    animation: pageFade 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes pageFade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Click splash — the one piece of the old "liquid" system that survives.
+ * The blob-morph keyframes, the goo filter layer, the blur-in heading
+ * reveals, and the orange gradient stat card are gone: every one of them
+ * either had no consumer on a routed page or softened an edge this
+ * design gets its character from.
+ * ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* --- Click splash: a small "plip", not a big expanding ring -------- */
+  @keyframes splashCore {
+    0% {
+      transform: translate(-50%, -50%) scale(0.3);
+      opacity: 0.95;
+    }
+    45% {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0.85;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(0.45);
+      opacity: 0;
+    }
+  }
+
+  /* Parabolic arc: out + slightly up, then fall past the origin (gravity).
+     --dx / --peak / --dy are set per droplet in JS. */
+  @keyframes splashDrop {
+    0% {
+      transform: translate(-50%, -50%) translate(0, 0) scale(1.15);
+      opacity: 1;
+    }
+    45% {
+      transform: translate(-50%, -50%) translate(calc(var(--dx) * 0.72), var(--peak)) scale(0.92);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.2);
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Click splash layer + parts (spawned imperatively by LiquidSplash). */
+.liquid-splash-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.liquid-splash {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* Ink, not neon. These used to be hardcoded #ff6a00 — a leftover from the
+   retired orange brand — so every click on a vermilion-and-paper page threw
+   bright orange droplets that appear nowhere else on the site. */
+.liquid-splash__core {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(var(--color-accent));
+  animation: splashCore 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.liquid-splash__drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  background: rgb(var(--color-accent));
+  animation: splashDrop var(--drop-dur, 0.7s) cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
+}
+
+/* Every third droplet is thinned toward the paper, the way a spattered mark
+   is lighter at its edges. */
+.liquid-splash__drop--thin {
+  background: color-mix(in oklab, rgb(var(--color-accent)) 68%, rgb(var(--color-bg)));
+}
+
+/* ------------------------------------------------------------------ *
+ * Resume viewer — pdf.js paints the page to a canvas, then drops a
+ * transparent text layer on top of it for selection. These rules are the
+ * subset of pdf.js's own text-layer CSS that the layer depends on
+ * (percentage positions, the --total-scale-factor font sizing, and the
+ * per-span scaleX it measures), scoped so nothing else on the site sees it.
+ * ------------------------------------------------------------------ */
+
+.resume-text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  text-align: initial;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  z-index: 1;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.resume-text-layer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  user-select: text;
+}
+
+.resume-text-layer > :not(.markedContent),
+.resume-text-layer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.resume-text-layer .markedContent {
+  display: contents;
+}
+
+/* The marks sit inside those transparent spans, so the wash and underline
+   read as marking on the glyphs painted underneath on the canvas.
+   Resting state is the secondary accent, the data colour: this line has
+   something behind it. The primary accent is kept for the moment you ask for
+   it, since that colour means action everywhere else on the site. Both were
+   hardcoded to the retired ion blue / citra orange until now. */
+.resume-claim {
+  color: transparent;
+  background-color: rgb(var(--color-accent-secondary) / 0.11);
+  box-shadow: inset 0 -0.09em 0 rgb(var(--color-accent-secondary) / 0.6);
+  border-radius: var(--r-edge);
+  cursor: pointer;
+  transition:
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* :hover only reaches the fragment under the cursor; [data-open] is set on
+   every fragment of the claim, so a sentence that wraps lights up as one. */
+.resume-claim:hover,
+.resume-claim:focus-visible,
+.resume-claim[data-open='true'] {
+  outline: none;
+  background-color: rgb(var(--color-accent) / 0.2);
+  box-shadow: inset 0 -0.14em 0 rgb(var(--color-accent) / 0.9);
+}
+
+.resume-doc[data-marks='off'] .resume-claim {
+  background-color: transparent;
+  box-shadow: none;
+  pointer-events: none;
+  cursor: text;
+}
+
+/* The base layer caps every canvas at max-width:100%. That would clamp the
+   page while the text layer above it kept scaling, so the highlights would
+   drift off the words the moment you zoomed past fit width. */
+.resume-page canvas {
+  border-radius: var(--r-edge);
+  max-width: none;
+}
+
+/* The legend's swatch is the resting `.resume-claim` treatment at label
+   size — same wash, same underline, same ink. A key drawn in a different
+   colour from the thing it keys is not a key. */
+.resume-legend-swatch {
+  display: inline-block;
+  width: 1.75rem;
+  height: 0.85rem;
+  flex-shrink: 0;
+  border-radius: var(--r-edge);
+  background-color: rgb(var(--color-accent-secondary) / 0.11);
+  box-shadow: inset 0 -2px 0 rgb(var(--color-accent-secondary) / 0.6);
+}
+
+/* An engaged control in the viewer's bar is marked the way the hero marks
+   state: a short rule, not a filled chip. The rule's colour says which
+   system the control belongs to — the secondary accent is the ink the page
+   marks are drawn in, the primary accent is everything you can act on. */
+.resume-cell-on {
+  position: relative;
+  color: rgb(var(--color-text-primary));
+}
+
+.resume-cell-on::after {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0;
+  height: 2px;
+  background: rgb(var(--color-accent-secondary));
+}
+
+.resume-cell-on--action::after {
+  background: rgb(var(--color-accent));
+}
+
+@media (max-width: 1023px) {
+  .resume-cell-on::after {
+    left: 0.75rem;
+    right: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .resume-evidence-card {
+    animation: resumeCardIn 170ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes resumeCardIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.99);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
 }
