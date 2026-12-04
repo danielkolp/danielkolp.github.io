@@ -56,10 +56,27 @@ export const projectsData = {
     year: '2026',
     role: 'Product Design & Development',
     details: [
-      { label: "Problem", text: "A contractor and a client don’t need to see the same thing. The contractor has to know which estimates are still out and which invoices haven’t been paid. The client just wants to know what it’ll cost and what they’re supposed to do next." },
-      { label: "Design Process", text: "I started with the link because that’s the part you’d actually send someone. I wanted a client to be able to explain the job without first figuring out a dashboard. The contractor gets a separate view where they can turn that request into an estimate and see what’s still waiting on a reply." },
-      { label: "Key Design Decisions", text: "The Today screen had to answer one question: who do I need to get back to? An estimate that went quiet and an invoice that’s three weeks overdue might both need a follow-up, but you wouldn’t send the same message. I kept them separate and put the draft next to the job so you can see why it’s there before doing anything with it." },
-      { label: "Reflection", text: "The part I cared about wasn’t how much I could fit into the app. It was whether you could open it between jobs and know what to do next without going through three different screens." },
+      {
+        label: "Problem",
+        text: "A contractor and a client don’t need to see the same thing. The contractor wants to know which quotes are still out and who hasn’t paid. The client just wants to know what it’ll cost and where to say yes or no.",
+      },
+      {
+        label: "From a request to an invoice",
+        text: "I started with a link the contractor can text to a client. The client describes the job and can add photos without making an account. The request lands in the contractor’s queue, where they can put together an itemized estimate and send the client back to a guest page to accept or decline it.",
+        text2: "Once the client says yes, the contractor can turn the estimate into a draft invoice. Euroflo carries over the line items, amount, notes, and job reference, so the contractor isn’t typing the same job out a second time.",
+      },
+      {
+        label: "What needs a follow-up?",
+        text: "I wanted the Today screen to answer one question: who do I need to get back to? A quote that went quiet is different from a bill that’s weeks overdue. I used rules to separate those cases and draft a reminder based on how late the invoice is. The contractor can read and edit the message before sending it, or copy it and send it themselves.",
+      },
+      {
+        label: "How the preview is built",
+        text: "The public preview is a set of interactive React tabs with example jobs. Today is a short queue with the next action next to each job. Estimates and Invoices give you the longer lists. The status colours do some of the work: a due-today job shouldn’t look the same as a bill that’s weeks overdue. You can click through it without signing in or sending anything.",
+      },
+      {
+        label: "Reflection",
+        text: "The part I cared about wasn’t how much I could fit into the app. It was whether you could open it between jobs and know what to do next without going through three different screens.",
+      },
     ],
     gallery: [
       { src: eurofloEstimates, title: 'Estimates tab in the public workspace preview', alt: 'Euroflo’s public Estimates tab displaying example estimates and their statuses.' },
@@ -79,19 +96,38 @@ export const projectsData = {
       "Say the game asks you to name a country that borders France. You type Germany, so the next question asks for a German carmaker. You say Porsche, and now you’re trying to remember who founded it. If you’d said BMW instead, the rest of your run would’ve gone somewhere else.",
       "That’s Domino. Every answer determines your next question. I wanted it to be hard enough that you’d think twice about what you typed, even when you already knew a right answer.",
     ],
-    summary: "I built the question chains, the timed run, and the matcher that decides what to accept when you type an answer.",
+    summary: "I built the archive, the rules that turn a fact into a question, and the 3D scenes that turn a run into a row of dominoes.",
     demoLabel: 'Play Domino',
     demoGuide: 'Pick a topic and a difficulty, then see how long you can keep the chain going.',
     link: 'https://danielkolp.github.io/domino/',
     sourceLink: 'https://github.com/danielkolp/domino',
-    technologies: ['TYPESCRIPT', 'REACT', 'VITE', 'OPEN DATA'],
+    technologies: ['TYPESCRIPT', 'REACT', 'THREE.JS', 'CANNON-ES', 'OPEN DATA'],
     year: '2026',
     role: 'Game Design & Development',
     details: [
-      { label: "Problem", text: "Getting the answer right is usually the end of a trivia question. I wanted it to be the part that makes the next one interesting. If you’re good at cars but know nothing about geography, what you choose to type actually matters." },
-      { label: "Design Process", text: "A list of questions wasn’t going to work for this. I needed to know how the answers were related. So I built it around a graph of people, places, and things. The game follows one of those connections from what you typed, then uses it to ask the next question." },
-      { label: "Key Design Decisions", text: "When I played it, one run went from chess to knight to pawn and then right back to chess. It technically made sense, but it felt like the game had run out of ideas. On the other side, a question about a company shouldn’t make you type “Apple Inc.” if “Apple” is already clear. I added tests for names, accents, and alternate spellings because I want the question to be hard, not the input box." },
-      { label: "Reflection", text: "A good chain makes you think “of course that’s where it went,” even if you didn’t see it coming. That’s a better test for the game than just counting how many questions are in it." },
+      {
+        label: "Problem",
+        text: "Getting the answer right is usually the end of a trivia question. I wanted it to be the part that makes the next one interesting. If you’re good at cars but know nothing about geography, what you choose to type actually matters.",
+      },
+      {
+        label: "Building the knowledge graph",
+        text: "I started with snapshots of Wikidata for things like people, films, clubs, and countries. I used WordNet and ConceptNet for everyday categories like tools and animals, then merged in lists and links I’d curated separately. Each thing gets its own entry with names and aliases. Facts like “played for,” “founded,” or “borders” become links between entries. Categories are entries too: a question like “Name a footballer” can accept any member, not just the handful I thought of first.",
+        text2: "The build also works out some links instead of storing them twice. If France borders Germany, Germany borders France too. If someone was born in a city and the graph knows which country that city is in, it can ask about the country. The finished graph gets packed into a JSON archive, so the browser can load it and rebuild the lookups instead of merging all those sources every time you start the game.",
+      },
+      {
+        label: "Turning a link into a clue",
+        text: "The same fact can work in both directions. “Porsche was founded by Ferdinand Porsche” can become “Who founded Porsche?” or “Name a company Ferdinand Porsche founded.” After you answer, the game looks for a clue about that answer or a closely related category. It checks for repeats and clues that give away the answer.",
+        text2: "One of my test runs went chess → knight → pawn → chess. All the links made sense on their own, but it still felt like the game was going in circles. The other tricky part is knowing when an answer is wrong versus missing from the archive. The matcher checks aliases and spelling first. On supported Free Play clues, it can check an unknown answer against Wikidata instead of immediately ending your run.",
+      },
+      {
+        label: "Building the visuals",
+        text: "I wanted the chain to look like something you could actually knock over. In Three.js the tiles are rounded 3D blocks, with the pips and labels drawn as canvas textures. The menu uses lighting, shadows, and a reflective floor to make the tiles feel solid. The idle topple is scripted; when you grab a tile, Cannon physics takes over so you can pull it out of the row and knock into the others.",
+        text2: "The in-game row is a separate scene. A right answer drops in a new tile and the previous one tips toward it. The camera follows the newest tile, and when the run breaks the row collapses. I kept the question, input, and timer in React rather than drawing them into the 3D scene. The screen gets darker as the difficulty goes up, and there’s a flat tile view if WebGL isn’t available.",
+      },
+      {
+        label: "Reflection",
+        text: "A good chain makes you think “of course that’s where it went,” even if you didn’t see it coming. That’s a better test for the game than just counting how many questions are in it.",
+      },
     ],
     gallery: [
       { src: dominoPlay, title: 'A live run with the timer and typed answer field', alt: 'Domino gameplay showing the opening trivia question, countdown, and answer field.' },
