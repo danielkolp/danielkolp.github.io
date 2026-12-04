@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useParams, Link } from 'react-router-dom'
 import { useReducedMotion } from 'motion/react'
-import { projectsData } from '../data/projects'
+import { featuredOrder, projectsData } from '../data/projects'
 import { MdClose, MdZoomIn } from 'react-icons/md'
 
 const zoomableImageClass =
@@ -193,8 +193,9 @@ export default function ProjectPage() {
     )
   }
 
-  const otherProjects = Object.values(projectsData)
-    .filter((project) => project.id !== currentProject.id)
+  const otherProjects = featuredOrder
+    .filter((id) => id !== currentProject.id)
+    .map((id) => projectsData[id])
     .slice(0, 2)
 
   const openImagePreview = (src, alt) => {
@@ -218,10 +219,7 @@ export default function ProjectPage() {
         <div className="page-shell">
           <header className="editorial-grid items-end gap-y-8">
             <div className="reveal col-span-full flex items-center justify-between gap-6 rule-page-b pb-4">
-              <p className="editorial-kicker m-0">Case study</p>
-              {/* "No. 06" numbered the project by its data key, which is not
-                  the order anything is presented in — the front page runs
-                  05, 06, 02, 01. The year is the fact worth carrying. */}
+              <p className="editorial-kicker m-0">{currentProject.context} · Case study</p>
               <p className="editorial-folio m-0">{currentProject.year}</p>
             </div>
 
@@ -235,6 +233,24 @@ export default function ProjectPage() {
             >
               {currentProject.subtitle}
             </p>
+            <div className="reveal col-span-full grid gap-5 border-t border-line pt-5 sm:grid-cols-2 lg:gap-12">
+              <div className="grid content-start gap-2">
+                <p className="editorial-kicker m-0">What I did</p>
+                <p className="m-0 max-w-[48ch] text-secondary">{currentProject.summary}</p>
+              </div>
+              <div className="grid content-start justify-items-start gap-2">
+                {currentProject.link ? (
+                  <a href={currentProject.link} className="editorial-link">
+                    {currentProject.demoLabel ?? 'Try the demo'} <span aria-hidden="true">↗</span>
+                  </a>
+                ) : (
+                  <a href="#project-gallery" className="editorial-link">
+                    View screenshots <span aria-hidden="true">↓</span>
+                  </a>
+                )}
+                <p className="m-0 max-w-[50ch] text-secondary">{currentProject.demoGuide}</p>
+              </div>
+            </div>
           </header>
 
           <figure
@@ -264,9 +280,9 @@ export default function ProjectPage() {
         </div>
       </section>
 
-      <section className="border-y border-line" aria-label="Project details and links">
+      <section className="border-y border-line" aria-label="Project details">
         <div className="page-shell">
-          <div className="editorial-meta grid lg:grid-cols-[1.15fr_0.55fr_1.6fr_1fr]">
+          <div className="editorial-meta grid lg:grid-cols-[1.15fr_0.55fr_1.6fr]">
             <dl className="m-0 grid content-start gap-2 border-b border-line py-5 lg:border-b-0 lg:border-r lg:pr-6">
               <dt className="editorial-kicker">Role</dt>
               <dd className="m-0 text-[0.98rem] leading-[1.5]">{currentProject.role}</dd>
@@ -283,27 +299,6 @@ export default function ProjectPage() {
                 {currentProject.technologies.join(' / ')}
               </dd>
             </dl>
-
-            <nav className="flex flex-col items-start justify-center gap-3 py-5 lg:pl-6" aria-label="Project links">
-              {currentProject.link && currentProject.link !== '#' ? (
-                <a href={currentProject.link} className="editorial-link">
-                  Visit project <span aria-hidden="true">↗</span>
-                </a>
-              ) : (
-                <span className="editorial-kicker">In progress</span>
-              )}
-
-              {currentProject.figmaLink ? (
-                <a
-                  href={currentProject.figmaLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="editorial-link"
-                >
-                  Figma screens <span aria-hidden="true">↗</span>
-                </a>
-              ) : null}
-            </nav>
           </div>
         </div>
       </section>
@@ -434,7 +429,7 @@ export default function ProjectPage() {
                 motion studies." shipped on every project regardless of what
                 was actually in the gallery. The count is at least true. */}
             <div className="col-span-12 grid content-start gap-3 lg:col-span-3">
-              <h2 className="editorial-kicker m-0">Gallery</h2>
+              <h2 id="project-gallery" className="editorial-kicker m-0 scroll-mt-28">Gallery</h2>
             </div>
             <p className="editorial-folio col-span-12 m-0 lg:col-span-7 lg:col-start-5">
               {currentProject.gallery.length} views

@@ -26,7 +26,7 @@ const PARAGRAPH_BEAT = 110
 // every time a word changes.
 const paragraphs = [
   "Most of what I build starts as wondering whether something's possible, and then I get way too invested in finding out. Motion, sound, 3D and texture are what I keep coming back to.",
-  'I build projects with a structural and UX-first mindset before focusing on gimmicks and visual fidelity.',
+  'I studied New Media Design and Web Development at BCIT and now freelance on web design and front-end projects. I like turning feedback into specific improvements, from the first layout to the finished interface.',
 ]
 
 /**

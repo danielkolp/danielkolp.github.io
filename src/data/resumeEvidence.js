@@ -16,12 +16,11 @@ export const resumeEvidence = [
   {
     id: 'summary-stack',
     heading: "Where I've used this stack",
-    claim:
-      'focused on building polished, responsive digital experiences with React, JavaScript, TypeScript, Tailwind CSS, and modern web APIs',
+    claim: "building responsive web experiences using React, JavaScript, TypeScript, Next.js, Tailwind CSS, REST APIs, and modern frontend tooling.",
     sources: [
       {
         title: 'Prompt Engine',
-        detail: "React on the front end with Groq and Llama 70B behind it. It's live, not a mockup.",
+        detail: "React on the front end and a Node backend that calls Groq. The case study links to a live demo.",
         to: '/project/05',
       },
       {
@@ -35,7 +34,7 @@ export const resumeEvidence = [
   {
     id: 'summary-design-dev',
     heading: 'I did the design and the build on this one',
-    claim: 'Combines frontend development with UI/UX design, creative problem-solving, and strong visual attention to detail',
+    claim: "UI/UX design, API integration, accessibility, performance optimization, and maintainable component-based interfaces.",
     image: councilImg1,
     sources: [
       {
@@ -44,9 +43,9 @@ export const resumeEvidence = [
         to: '/project/06',
       },
       {
-        title: 'The Figma file',
-        detail: "It's public, so you can compare what I designed against what actually shipped.",
-        href: 'https://www.figma.com/design/1WABdDN1EwMtr6vMkjJtko/The-Council-%E2%80%94-Design-System---Screens?node-id=3-4&t=rztgH2L7aaBHPvu1-1',
+        title: 'Prototype gallery',
+        detail: "Screenshots of the prototype show how the design translated into the interface.",
+        to: '/project/06#project-gallery',
       },
     ],
   },
@@ -66,7 +65,7 @@ export const resumeEvidence = [
   {
     id: 'skills-creative',
     heading: 'The 3D and motion stuff',
-    claim: 'GSAP, Three.js, Web Audio API, interactive animation, motion design',
+    claim: "GSAP, Three.js, Web Audio API",
     image: graffitiGame1,
     sources: [
       {
@@ -86,7 +85,7 @@ export const resumeEvidence = [
   {
     id: 'skills-backend',
     heading: 'The API work, and what it had to work around',
-    claim: 'REST APIs, API integration, MongoDB, SQL, Supabase',
+    claim: "REST APIs, API integration, Supabase, SQL, MongoDB",
     image: cratesImg1,
     sources: [
       {
@@ -105,14 +104,14 @@ export const resumeEvidence = [
   {
     id: 'skills-design',
     heading: "There's an actual file behind this",
-    claim: 'Figma, Adobe Illustrator, Adobe Photoshop, UI/UX design, wireframing, prototyping',
+    claim: "Figma, UI/UX design, wireframing, prototyping, Adobe Illustrator, Adobe Photoshop",
     sources: [
       {
         title: 'Council design system',
-        detail: 'The components and screens, published so anyone can open it.',
-        href: 'https://www.figma.com/design/1WABdDN1EwMtr6vMkjJtko/The-Council-%E2%80%94-Design-System---Screens?node-id=3-4&t=rztgH2L7aaBHPvu1-1',
+        detail: 'See the prototype’s topic setup, roster, and debate screens.',
+        to: '/project/06#project-gallery',
       },
-      { title: 'Council', detail: 'The case study covers what changed between the file and the build.', to: '/project/06' },
+      { title: 'Council', detail: 'The case study explains how I designed the characters and interaction.', to: '/project/06' },
     ],
   },
   {
@@ -131,7 +130,7 @@ export const resumeEvidence = [
   {
     id: 'skills-additional',
     heading: 'You can check this on the site itself',
-    claim: 'SEO, performance optimization, structured data, accessibility, content management systems',
+    claim: "accessibility, performance optimization, SEO, structured data, CMS",
     sources: [
       {
         title: 'This site',
@@ -161,11 +160,10 @@ export const resumeEvidence = [
   },
   {
     id: 'freelance-projects',
-    heading: 'When I built them',
-    claim: 'Continue developing independent portfolio projects to expand technical, visual, and product-design capabilities.',
+    heading: 'My freelance work',
+    claim: "Design and develop responsive websites and digital experiences around client goals",
     sources: [
-      { title: 'Council and Prompt Engine', detail: 'Both from 2026.', to: '/project/06' },
-      { title: 'Crates and Graffiti Game', detail: 'Both from 2025.', to: '/project/02' },
+      { title: 'About', detail: 'My freelance work is separate from the personal projects shown on this site.', to: '/#about' },
     ],
   },
   {
@@ -181,23 +179,21 @@ export const resumeEvidence = [
   },
   {
     id: 'proj-shipped',
-    heading: 'The whole process is written up',
-    claim:
-      'Designed and developed original digital products and interactive web experiences from initial concept through deployment.',
+    heading: 'From a brief to a build',
+    claim: "Translate business requirements into site structure, UI/UX flows, reusable components, interactive interfaces, and practical technical solutions from discovery through delivery.",
     sources: [
       {
         title: 'Council',
-        detail: "Problem, research, design process, decisions, outcome, and the parts I'd change.",
+        detail: "A personal example of splitting a complex interaction into topic setup, debate, and verdict.",
         to: '/project/06',
       },
-      { title: 'Crates', detail: 'Same structure, including how I tuned the ranking against tracks I already liked.', to: '/project/02' },
+      { title: 'Crates', detail: 'A personal example of turning a discovery problem into a keep-or-skip flow.', to: '/project/02' },
     ],
   },
   {
     id: 'proj-react',
     heading: 'What I actually built with it',
-    claim:
-      'Built responsive interfaces using React, JavaScript, TypeScript, Tailwind CSS, and modern component-based development practices.',
+    claim: "Built responsive, component-based interfaces using React, JavaScript, TypeScript, Tailwind CSS, and modern frontend development practices.",
     image: promptEngine1,
     sources: [
       {
@@ -215,7 +211,7 @@ export const resumeEvidence = [
   {
     id: 'proj-animation',
     heading: 'The part that took longest to get right',
-    claim: 'Created animations and interactive elements using GSAP, Three.js, and the Web Audio API.',
+    claim: "Created interactive features using GSAP, Three.js, and the Web Audio API;",
     image: graffitiGame1,
     sources: [
       {
@@ -229,7 +225,7 @@ export const resumeEvidence = [
   {
     id: 'proj-api',
     heading: 'The messy part of this one',
-    claim: 'Integrated external APIs and structured application data to support dynamic functionality.',
+    claim: "integrated external APIs and structured application data.",
     image: cratesImg2,
     sources: [
       {
@@ -243,21 +239,20 @@ export const resumeEvidence = [
   },
   {
     id: 'proj-figma',
-    heading: 'The file is public',
-    claim: 'Produced wireframes, interface designs, prototypes, and visual systems in Figma before development.',
+    heading: 'From design system to interface',
+    claim: "Produced wireframes, prototypes, interface designs, and visual systems in Figma",
     sources: [
       {
         title: 'Council design system',
         detail: 'The components and screens I built the app from.',
-        href: 'https://www.figma.com/design/1WABdDN1EwMtr6vMkjJtko/The-Council-%E2%80%94-Design-System---Screens?node-id=3-4&t=rztgH2L7aaBHPvu1-1',
+        to: '/project/06#project-gallery',
       },
     ],
   },
   {
     id: 'proj-responsive',
     heading: "Built for the screen it's meant for",
-    claim:
-      'Tested and refined layouts across desktop and mobile screen sizes to improve usability and visual consistency.',
+    claim: "then tested layouts across desktop and mobile devices.",
     sources: [
       { title: 'Crates', detail: 'The whole thing is a swipe loop, which only really makes sense on a phone.', to: '/project/02' },
       { title: 'This viewer', detail: 'Fits the whole page on a desktop and switches to fit-width on a phone.', to: '/resume' },
@@ -266,7 +261,7 @@ export const resumeEvidence = [
   {
     id: 'portfolio-build',
     heading: 'This page is the example',
-    claim: 'Built the website using React, Vite, Tailwind CSS, and GSAP.',
+    claim: "Built with React, Vite, Tailwind CSS, and GSAP",
     sources: [
       {
         title: 'This viewer',
@@ -280,7 +275,7 @@ export const resumeEvidence = [
   {
     id: 'portfolio-motion',
     heading: 'A couple of specific ones',
-    claim: 'Created custom transitions, motion effects, and interactive elements to strengthen presentation and user engagement.',
+    claim: "including custom transitions, motion effects, responsive layouts, and interactive elements.",
     sources: [
       { title: 'Light and dark', detail: 'The theme switch is a circular wipe that starts from the button you pressed.', to: '/' },
       {
@@ -293,7 +288,7 @@ export const resumeEvidence = [
   {
     id: 'portfolio-casestudies',
     heading: 'Read one and see',
-    claim: 'Organized project case studies to clearly communicate design decisions, development processes, and technical outcomes.',
+    claim: "Structured project case studies to communicate design decisions, development processes, technical approaches, and outcomes.",
     sources: [
       {
         title: 'Council',
