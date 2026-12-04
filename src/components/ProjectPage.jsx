@@ -442,11 +442,11 @@ export default function ProjectPage() {
               </p>
             </header>
 
-            <div className="mt-[clamp(2.5rem,6vw,5rem)] grid gap-8 md:grid-cols-2">
+            <div className={`mt-[clamp(2.5rem,6vw,5rem)] grid gap-8 ${currentProject.gallery.length === 1 ? 'mx-auto max-w-5xl' : 'md:grid-cols-2'}`}>
               {currentProject.gallery.map((item, index) => {
                 const isVideo = item?.type === 'video'
                 const src = typeof item === 'string' ? item : item?.src
-                const alt = getProjectImageAlt(currentProject, 'gallery', index)
+                const alt = item?.alt ?? getProjectImageAlt(currentProject, 'gallery', index)
                 const caption = getGalleryCaption(item)
 
                 return (

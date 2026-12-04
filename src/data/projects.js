@@ -1,7 +1,8 @@
-import eurofloCover from '../assets/images/project-covers/euroflo.svg'
-import eurofloWordmark from '../assets/images/project-covers/euroflo-wordmark.svg'
-import dominoCover from '../assets/images/project-covers/domino.svg'
-import dominoWordmark from '../assets/images/project-covers/domino-wordmark.svg'
+import eurofloCover from '../assets/images/project-covers/euroflo-product.webp'
+import eurofloEstimates from '../assets/images/project-covers/euroflo-estimates.webp'
+import dominoCover from '../assets/images/project-covers/domino-menu.webp'
+import dominoPlay from '../assets/images/project-covers/domino-play.webp'
+import dominoSetup from '../assets/images/project-covers/domino-setup.webp'
 import blenderDemo from '../assets/video/blenderdemo.mp4'
 import blenderDemo2 from '../assets/video/blenderdemo2.mp4'
 import graffitiGame1 from '../assets/images/graffitigamenew1.png'
@@ -18,8 +19,7 @@ import promptEngine3 from '../assets/images/promptenginegallery/promptengine3.pn
 import councilImg1 from '../assets/images/councilgallery/councilimg1.png'
 import councilImg2 from '../assets/images/councilgallery/councilimg2.png'
 import councilImg3 from '../assets/images/councilgallery/councilimg3.png'
-// Wordmarks for the hero reel. Art rather than screenshots, and
-// white-on-transparent, so they reverse out of the reel's ink plates.
+// Transparent hero-reel wordmarks for the other projects.
 import councilHero from '../assets/images/hero/councilhero.png'
 import cratesHero from '../assets/images/hero/crateshero.png'
 import graffitiHero from '../assets/images/hero/graffitihero.png'
@@ -38,58 +38,63 @@ export const projectsData = {
     title: 'Euroflo',
     kind: 'Open-source demo',
     context: 'Open-source demo',
-    heroArt: eurofloWordmark,
+    heroArt: eurofloCover,
     image: eurofloCover,
-    imageAlt: 'Illustrated Euroflo workflow: request, estimate, review, and invoice.',
-    subtitle: 'A demo that takes a contractor from a job request to an invoice.',
-    description: 'An open-source demo of a mobile-friendly contractor workflow, from a job request to an invoice.',
+    imageAlt: 'Euroflo’s public Today preview showing example invoices, estimates, and follow-ups.',
+    subtitle: 'I wanted to make it easier for contractors to go from a job request to an invoice.',
+    description: 'An open-source demo for contractors to handle job requests, estimates, and invoices from their phone.',
     overviewParagraphs: [
-      'I built Euroflo as an open-source demo, not a real product. The flow is simple: the contractor sends a link, the client uses it to submit a job request, and the contractor sends back an estimate. The client can accept or decline it. If they accept, the contractor can send an invoice.',
-      'I wanted it to be easy to use on a phone while you’re out on a job. The whole point was to get from point A to point B faster, not to give contractors another dashboard to figure out.',
+      'The flow is simple. A contractor sends their client a link, the client tells them what needs doing, and the contractor sends an estimate back. The client can accept or decline it. If they accept, the contractor can send an invoice.',
+      'I wanted it to be easy to use on your phone when you’re out on a job. The whole point was to get from point A to point B faster than with texts and spreadsheets. It’s an open-source demo, not a real product.',
     ],
-    summary: 'Designed the request, estimate, and invoice flow, then built the contractor and client views in Next.js.',
-    demoLabel: 'Open project preview',
-    demoGuide: 'See the public preview or browse the code. This is not a live service for real jobs or payments.',
-    link: 'https://contractor-mvp.vercel.app/',
+    summary: 'I designed both sides of the job: what the contractor sends and what the client sees.',
+    demoLabel: 'See the workspace preview',
+    demoGuide: 'Try the Today, Estimates, and Invoices tabs. The preview uses example jobs and doesn’t require an account.',
+    link: 'https://contractor-mvp.vercel.app/#product',
     sourceLink: 'https://github.com/danielkolp/contractor_mvp',
     technologies: ['NEXT.JS', 'TYPESCRIPT', 'SUPABASE', 'TAILWIND CSS'],
     year: '2026',
     role: 'Product Design & Development',
     details: [
-      { label: 'The starting point', text: 'I used a shareable link for job requests so clients can start with the job itself, instead of having to find the contractor through a marketplace.' },
-      { label: 'Two sides of the job', text: 'I split the workflow into a contractor view for sending estimates and invoices, and a client view for reviewing them.' },
-      { label: 'The follow-up', text: 'An estimate with no reply and an unpaid invoice need different follow-ups. I made those separate states instead of treating every open job the same.' },
+      { label: 'Start with a link', text: 'I didn’t want the client to have to learn another app just to ask for a quote. They get a link, describe the job, and send it over.' },
+      { label: 'Two sides of the job', text: 'The contractor needs to see what’s open and what needs a follow-up. The client mostly needs to know what it’ll cost and what to do next. I built a different view for each.' },
+      { label: 'What went quiet?', text: 'An estimate nobody replied to isn’t the same as an overdue invoice. I split those up so it’s clear what you’re following up on.' },
     ],
-    gallery: [],
+    gallery: [
+      { src: eurofloEstimates, title: 'Estimates tab in the public workspace preview', alt: 'Euroflo’s public Estimates tab displaying example estimates and their statuses.' },
+    ],
   },
   '08': {
     id: '08',
     title: 'Domino',
     kind: 'Game',
     context: 'Personal game',
-    heroArt: dominoWordmark,
+    heroArt: dominoCover,
     image: dominoCover,
-    imageAlt: 'Illustrated Domino chain: Germany leads to Porsche, which leads to Ferdinand Porsche.',
+    imageAlt: 'Domino’s main menu with a row of white domino tiles and Start Run.',
     subtitle: 'Every answer determines your next question.',
     description: 'A hard trivia game where the answer you type decides what question you get next.',
     overviewParagraphs: [
-      'Every answer determines your next question. If you answer Germany, the game might ask you to name a German carmaker. Say Porsche and now you might have to name its founder. Pick BMW instead and you’re on a different path.',
-      'I wanted it to be really hard, but not because the game tells you a right answer is wrong. The goal is to see how long you can keep the chain going.',
+      'Every answer determines your next question. Say Germany and the game might ask you for a German carmaker. Say Porsche and now it can ask who founded Porsche. Say BMW instead and you’re playing a different run.',
+      'I wanted this to be really hard. But there’s a difference between getting stumped and typing a right answer that the game refuses to take. That’s the part I’ve been trying to get right.',
     ],
-    summary: 'Designed the game and built the question chaining, typed-answer matching, and run interface.',
+    summary: 'I built the game, the links between questions, and the part that checks what you type.',
     demoLabel: 'Play Domino',
-    demoGuide: 'Start a run, pick your difficulty, and see where your first answer takes you.',
+    demoGuide: 'Pick a topic and a difficulty, then see how long you can keep the chain going.',
     link: 'https://danielkolp.github.io/domino/',
     sourceLink: 'https://github.com/danielkolp/domino',
     technologies: ['TYPESCRIPT', 'REACT', 'VITE', 'OPEN DATA'],
     year: '2026',
     role: 'Game Design & Development',
     details: [
-      { label: 'The chain', text: 'I built the trivia around a graph of people, places, and other things. The game follows a relationship from your answer instead of just dealing you the next question on a list.' },
-      { label: 'What counts as right', text: 'Typing an answer means the game has to deal with things like accents, common names, and different spellings. I built those cases into the matcher and added regression tests for them.' },
-      { label: 'Tuning the run', text: 'The hard part is making the jump feel earned. A harder clue is fun when you can see how it came from your last answer. A repeat or a jump that makes no sense just breaks the chain.' },
+      { label: 'Why it’s a chain', text: 'I didn’t want a list of trivia questions you’d eventually memorize. I linked people, places, and things so the game can pick the next question based on what you said.' },
+      { label: 'Right answers should count', text: 'If you know the answer, you shouldn’t have to know the exact spelling the game has on file. I added tests for accents, aliases, and different ways of writing the same answer.' },
+      { label: 'Hard, not random', text: 'A tough clue is fun if it makes sense coming off the last one. If the game jumps to something unrelated or sends you around in a loop, it defeats the whole idea.' },
     ],
-    gallery: [],
+    gallery: [
+      { src: dominoPlay, title: 'A live run with the timer and typed answer field', alt: 'Domino gameplay showing the opening trivia question, countdown, and answer field.' },
+      { src: dominoSetup, title: 'Choosing the topic, answer count, and difficulty', alt: 'Domino’s setup screen with topic, answer count, and difficulty controls.' },
+    ],
   },
   '06': {
     id: '06',
