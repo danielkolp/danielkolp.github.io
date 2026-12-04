@@ -52,7 +52,7 @@ export const projectsData = {
     demoGuide: 'Try the Today, Estimates, and Invoices tabs. The preview uses example jobs and doesn’t require an account.',
     link: 'https://contractor-mvp.vercel.app/#product',
     sourceLink: 'https://github.com/danielkolp/contractor_mvp',
-    technologies: ['NEXT.JS', 'TYPESCRIPT', 'SUPABASE', 'TAILWIND CSS'],
+    technologies: ['NEXT.JS', 'TYPESCRIPT', 'SUPABASE', 'STRIPE CONNECT', 'TAILWIND CSS'],
     year: '2026',
     role: 'Product Design & Development',
     details: [
@@ -64,6 +64,11 @@ export const projectsData = {
         label: "From a request to an invoice",
         text: "I started with a link the contractor can text to a client. The client describes the job and can add photos without making an account. The request lands in the contractor’s queue, where they can put together an itemized estimate and send the client back to a guest page to accept or decline it.",
         text2: "Once the client says yes, the contractor can turn the estimate into a draft invoice. Euroflo carries over the line items, amount, notes, and job reference, so the contractor isn’t typing the same job out a second time.",
+      },
+      {
+        label: "How payments work",
+        text: "I didn’t want the contractor to send an estimate in one place and chase the deposit somewhere else. I wired the guest page to Stripe Checkout so the client can pay a deposit, the remaining balance, or the full amount without entering their card details in Euroflo.",
+        text2: "Stripe Connect routes the payment to the contractor’s connected account. Back in Euroflo, a signed notification from Stripe updates the job to show whether the deposit or the whole amount is paid. I didn’t want the app calling it paid just because someone landed on a success page.",
       },
       {
         label: "What needs a follow-up?",
