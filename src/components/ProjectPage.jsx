@@ -31,7 +31,7 @@ function getProjectImageAlt(project, context, index) {
     return `${project.title} detailed project screenshot: ${baseDescription}`
   }
 
-  return `${project.title} project preview: ${baseDescription}`
+  return project.imageAlt ?? `${project.title} project preview: ${baseDescription}`
 }
 
 // Only the two Blender clips carry a real title; the rest of the gallery is
@@ -249,6 +249,11 @@ export default function ProjectPage() {
                   </a>
                 )}
                 <p className="m-0 max-w-[50ch] text-secondary">{currentProject.demoGuide}</p>
+                {currentProject.sourceLink && (
+                  <a href={currentProject.sourceLink} className="editorial-link">
+                    View source code <span aria-hidden="true">↗</span>
+                  </a>
+                )}
               </div>
             </div>
           </header>
@@ -422,67 +427,69 @@ export default function ProjectPage() {
         </div>
       </section>
 
-      <section className="editorial-section">
-        <div className="page-shell">
-          <header className="editorial-grid reveal items-end">
-            {/* Same story: "Selected interface states, working views, and
-                motion studies." shipped on every project regardless of what
-                was actually in the gallery. The count is at least true. */}
-            <div className="col-span-12 grid content-start gap-3 lg:col-span-3">
-              <h2 id="project-gallery" className="editorial-kicker m-0 scroll-mt-28">Gallery</h2>
+      {currentProject.gallery.length > 0 && (
+        <section className="editorial-section">
+          <div className="page-shell">
+            <header className="editorial-grid reveal items-end">
+              {/* Same story: "Selected interface states, working views, and
+                  motion studies." shipped on every project regardless of what
+                  was actually in the gallery. The count is at least true. */}
+              <div className="col-span-12 grid content-start gap-3 lg:col-span-3">
+                <h2 id="project-gallery" className="editorial-kicker m-0 scroll-mt-28">Gallery</h2>
+              </div>
+              <p className="editorial-folio col-span-12 m-0 lg:col-span-7 lg:col-start-5">
+                {currentProject.gallery.length} views
+              </p>
+            </header>
+
+            <div className="mt-[clamp(2.5rem,6vw,5rem)] grid gap-8 md:grid-cols-2">
+              {currentProject.gallery.map((item, index) => {
+                const isVideo = item?.type === 'video'
+                const src = typeof item === 'string' ? item : item?.src
+                const alt = getProjectImageAlt(currentProject, 'gallery', index)
+                const caption = getGalleryCaption(item)
+
+                return (
+                  <figure
+                    key={[isVideo ? 'video' : 'image', index].join('-')}
+                    className="editorial-figure reveal"
+                    style={{ '--reveal-delay': String(index * 70) + 'ms' }}
+                  >
+                    <div className="aspect-[16/10] overflow-hidden bg-raised/40">
+                      {isVideo ? (
+                        <video
+                          className="h-full w-full bg-black object-contain"
+                          src={item.src}
+                          title={item.title}
+                          autoPlay={!shouldReduceMotion}
+                          muted
+                          loop
+                          playsInline
+                          controls
+                        />
+                      ) : src ? (
+                        <ZoomableProjectImage
+                          src={src}
+                          alt={alt}
+                          className="h-full w-full object-contain"
+                          onOpen={openImagePreview}
+                        />
+                      ) : (
+                        <div className="grid h-full place-items-center font-serif text-[clamp(2.5rem,6vw,5rem)] text-muted">
+                          {String(index + 1).padStart(2, '0')}
+                        </div>
+                      )}
+                    </div>
+                    {caption ? (
+                      <figcaption className="editorial-caption block">{caption}</figcaption>
+                    ) : null}
+                  </figure>
+                )
+              })}
             </div>
-            <p className="editorial-folio col-span-12 m-0 lg:col-span-7 lg:col-start-5">
-              {currentProject.gallery.length} views
-            </p>
-          </header>
-
-          <div className="mt-[clamp(2.5rem,6vw,5rem)] grid gap-8 md:grid-cols-2">
-            {currentProject.gallery.map((item, index) => {
-              const isVideo = item?.type === 'video'
-              const src = typeof item === 'string' ? item : item?.src
-              const alt = getProjectImageAlt(currentProject, 'gallery', index)
-              const caption = getGalleryCaption(item)
-
-              return (
-                <figure
-                  key={[isVideo ? 'video' : 'image', index].join('-')}
-                  className="editorial-figure reveal"
-                  style={{ '--reveal-delay': String(index * 70) + 'ms' }}
-                >
-                  <div className="aspect-[16/10] overflow-hidden bg-raised/40">
-                    {isVideo ? (
-                      <video
-                        className="h-full w-full bg-black object-contain"
-                        src={item.src}
-                        title={item.title}
-                        autoPlay={!shouldReduceMotion}
-                        muted
-                        loop
-                        playsInline
-                        controls
-                      />
-                    ) : src ? (
-                      <ZoomableProjectImage
-                        src={src}
-                        alt={alt}
-                        className="h-full w-full object-contain"
-                        onOpen={openImagePreview}
-                      />
-                    ) : (
-                      <div className="grid h-full place-items-center font-serif text-[clamp(2.5rem,6vw,5rem)] text-muted">
-                        {String(index + 1).padStart(2, '0')}
-                      </div>
-                    )}
-                  </div>
-                  {caption ? (
-                    <figcaption className="editorial-caption block">{caption}</figcaption>
-                  ) : null}
-                </figure>
-              )
-            })}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="editorial-section">
         <div className="page-shell">

@@ -17,6 +17,18 @@ const routes = [
     type: 'profile',
   },
   {
+    path: 'project/07',
+    title: 'Euroflo Open-Source Demo | Daniel Kolpakov Portfolio',
+    description: 'Euroflo is an open-source demo of a mobile-friendly contractor workflow, from job request to invoice.',
+    type: 'article',
+  },
+  {
+    path: 'project/08',
+    title: 'Domino Trivia Game | Daniel Kolpakov Portfolio',
+    description: 'Domino is a hard trivia game where the answer you type decides what question you get next.',
+    type: 'article',
+  },
+  {
     path: 'project/06',
     title: 'Council Project | Daniel Kolpakov Portfolio',
     description:
