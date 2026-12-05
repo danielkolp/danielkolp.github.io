@@ -19,7 +19,9 @@ import promptEngine3 from '../assets/images/promptenginegallery/promptengine3.pn
 import councilImg1 from '../assets/images/councilgallery/councilimg1.png'
 import councilImg2 from '../assets/images/councilgallery/councilimg2.png'
 import councilImg3 from '../assets/images/councilgallery/councilimg3.png'
-// Transparent hero-reel wordmarks for the other projects.
+// Transparent project logos for the hero reel. Case-study images stay separate.
+import eurofloLogo from '../assets/images/hero/euroflo-logo.svg'
+import dominoLogo from '../assets/images/hero/domino-logo.svg'
 import councilHero from '../assets/images/hero/councilhero.png'
 import cratesHero from '../assets/images/hero/crateshero.png'
 import graffitiHero from '../assets/images/hero/graffitihero.png'
@@ -38,7 +40,7 @@ export const projectsData = {
     title: 'Euroflo',
     kind: 'Open-source demo',
     context: 'Open-source demo',
-    heroArt: eurofloCover,
+    heroArt: eurofloLogo,
     image: eurofloCover,
     imageAlt: 'Euroflo’s public Today preview showing example invoices, estimates, and follow-ups.',
     subtitle: "An open-source demo for sending estimates, tracking invoices, and following up on jobs.",
@@ -92,7 +94,7 @@ export const projectsData = {
     title: 'Domino',
     kind: 'Game',
     context: 'Personal game',
-    heroArt: dominoCover,
+    heroArt: dominoLogo,
     image: dominoCover,
     imageAlt: 'Domino’s main menu with a row of white domino tiles and Start Run.',
     subtitle: "Every answer determines your next question.",
