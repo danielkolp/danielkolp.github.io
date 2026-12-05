@@ -348,22 +348,18 @@ export default function ProjectPage() {
             </p>
           </header>
 
-          <figure className="editorial-figure reveal mt-[clamp(2.5rem,6vw,5rem)]">
-            <div className="aspect-[16/10] overflow-hidden bg-raised/40">
-              {currentProject.detailImage ? (
+          {currentProject.detailImage && (
+            <figure className="editorial-figure reveal mt-[clamp(2.5rem,6vw,5rem)]">
+              <div className="aspect-[16/10] overflow-hidden bg-raised/40">
                 <ZoomableProjectImage
                   src={currentProject.detailImage}
                   alt={getProjectImageAlt(currentProject, 'detail')}
                   className="h-full w-full object-contain"
                   onOpen={openImagePreview}
                 />
-              ) : (
-                <div className="grid h-full place-items-center font-serif text-[clamp(3rem,8vw,7rem)] text-muted">
-                  {currentProject.id}
-                </div>
-              )}
-            </div>
-          </figure>
+              </div>
+            </figure>
+          )}
 
           <div className="mt-[clamp(3.5rem,8vw,7rem)] border-b border-line">
               {currentProject.details.map((detail, detailIndex) => (
