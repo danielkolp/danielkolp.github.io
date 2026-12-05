@@ -44,7 +44,6 @@ const FOV = 32
 const PLATE_RATIO = 2.1
 const PLATE_FILL = 0.66 // plate width as a fraction of the visible width
 const GAP_RATIO = 0.014 // gap between plates, as a fraction of plate height
-const PLATE_COUNT = 8 // two cycles of four projects — enough never to repeat on screen
 
 // The shape of the run. What makes a filmstrip read as a filmstrip is that
 // its spine stays put while the paper turns: the silhouette pinches at the
@@ -366,9 +365,11 @@ export default function HeroCarousel({ items, onActiveChange, onSelect, onFailur
     let pageVisible = !document.hidden
     let reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
+    // A whole number of cycles keeps the sequence continuous across the wrap seam.
+    const plateCount = items.length * 2
     const plates = []
     // One texture per project, not one per plate: each project appears twice
-    // in the run, half a length apart, and the screenshot only needs
+    // in the run, half a length apart, and the wordmark only needs
     // decoding and drawing once.
     const artwork = new Map()
 
@@ -377,7 +378,7 @@ export default function HeroCarousel({ items, onActiveChange, onSelect, onFailur
     let plateW = 1
     let plateH = 1 / PLATE_RATIO
     let pitch = plateH * (1 + GAP_RATIO)
-    let runLength = pitch * PLATE_COUNT
+    let runLength = pitch * plateCount
     let ampWorld = 0.3
 
     const state = {
@@ -476,7 +477,7 @@ export default function HeroCarousel({ items, onActiveChange, onSelect, onFailur
         artwork.set(item.id, { canvas: plateCanvas, image: null, texture })
       })
 
-      for (let index = 0; index < PLATE_COUNT; index += 1) {
+      for (let index = 0; index < plateCount; index += 1) {
         const itemIndex = index % items.length
         const item = items[itemIndex]
 
@@ -677,7 +678,7 @@ export default function HeroCarousel({ items, onActiveChange, onSelect, onFailur
       plateW = viewW * PLATE_FILL
       plateH = plateW / PLATE_RATIO
       pitch = plateH * (1 + GAP_RATIO)
-      runLength = pitch * PLATE_COUNT
+      runLength = pitch * plateCount
       ampWorld = viewW * AMP
 
       plates.forEach((plate, index) => {
