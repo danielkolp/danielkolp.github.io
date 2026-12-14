@@ -4,7 +4,7 @@ export const personProfile = {
   name: 'Daniel Kolpakov',
   email: 'danielkolpakov00@gmail.com',
   location: 'Vancouver, BC, Canada',
-  jobTitle: 'Web Developer and New Media Designer',
+  jobTitle: 'Web Designer and Front-End Developer',
   description:
     'Vancouver-based web developer and new media designer focused on React, UX/UI, creative coding, AI integration, Three.js, and interactive web experiences.',
   knowsAbout: [
@@ -22,9 +22,9 @@ export const personProfile = {
 }
 
 export const defaultSeo = {
-  title: 'Daniel Kolpakov | Vancouver React Developer & New Media Designer',
+  title: 'Daniel Kolpakov | Web Designer & Front-End Developer in Vancouver',
   description:
-    'Vancouver portfolio of Daniel Kolpakov, a React web developer and new media designer building AI tools, Three.js experiments, and interactive UX.',
+    'Daniel Kolpakov is a Vancouver web designer and front-end developer. See his React projects, interactive web experiences, case studies and résumé.',
   image: `${siteUrl}/favicon.svg`,
 }
 
