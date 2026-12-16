@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useParams, Link } from 'react-router-dom'
 import { useReducedMotion } from 'motion/react'
 import { featuredOrder, projectsData } from '../data/projects'
 import { MdClose, MdZoomIn } from 'react-icons/md'
+
+const EurofloDemo = lazy(() => import('./EurofloDemo'))
 
 const zoomableImageClass =
   'group/image relative block h-full w-full cursor-zoom-in overflow-hidden border-0 bg-transparent p-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-site'
@@ -202,6 +204,7 @@ export default function ProjectPage() {
     setActiveImage({ src, alt })
   }
 
+  const hasEurofloDemo = currentProject.id === '07'
   const overviewParagraphs = currentProject.overviewParagraphs?.length
     ? currentProject.overviewParagraphs
     : [
@@ -239,6 +242,11 @@ export default function ProjectPage() {
                 <p className="m-0 max-w-[48ch] text-secondary">{currentProject.summary}</p>
               </div>
               <div className="grid content-start justify-items-start gap-2">
+                {hasEurofloDemo && (
+                  <Link to="#euroflo-demo" className="editorial-link">
+                    Try the interactive demo <span aria-hidden="true">↓</span>
+                  </Link>
+                )}
                 {currentProject.link ? (
                   <a href={currentProject.link} className="editorial-link">
                     {currentProject.demoLabel ?? 'Try the demo'} <span aria-hidden="true">↗</span>
@@ -257,6 +265,23 @@ export default function ProjectPage() {
               </div>
             </div>
           </header>
+
+          {hasEurofloDemo && (
+            <section id="euroflo-demo" className="mt-[clamp(3rem,7vw,6rem)] scroll-mt-24 border-t border-line pt-5" aria-labelledby="euroflo-demo-title">
+              <p className="editorial-kicker m-0">Interactive demo</p>
+              <div className="mb-5 mt-2 grid items-end gap-x-8 gap-y-2 md:grid-cols-[1.15fr_1fr]">
+                <h2 id="euroflo-demo-title" className="m-0 font-serif text-[clamp(2rem,5vw,4.25rem)] font-normal leading-none tracking-[-0.045em]">
+                  From request to paid
+                </h2>
+                <p className="m-0 max-w-[44ch] pb-0.5 text-secondary">
+                  Try a deck repair from both sides. Send an estimate as the contractor, then switch to the client to approve it and try a sample payment.
+                </p>
+              </div>
+              <Suspense fallback={<p className="m-0 min-h-[24rem] border border-line p-4 text-secondary" role="status">Loading interactive demo…</p>}>
+                <EurofloDemo />
+              </Suspense>
+            </section>
+          )}
 
           <figure
             className="editorial-figure reveal mt-[clamp(3rem,7vw,6rem)]"
