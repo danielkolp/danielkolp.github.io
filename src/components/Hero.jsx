@@ -251,8 +251,17 @@ export default function Hero() {
           </h1>
 
           <div className="hero-deck mt-8 max-w-[38rem] text-[clamp(1.05rem,1.6vw,1.35rem)] leading-[1.5] text-secondary max-md:mt-6">
-            <Line>Designer and front-end developer.</Line>
-            <Line>I design the thing, then I build the thing.</Line>
+            <Line>Front-end developer &amp; web designer in Metro Vancouver.</Line>
+            <ul aria-label="Featured case studies" className="m-0 mt-5 grid list-none gap-3 p-0 text-base">
+              <li>
+                <Link to="/project/02" className="rounded-sm font-medium text-primary underline decoration-1 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">Crates case study</Link>
+                <span className="block text-sm text-secondary">React music discovery with API-backed filters and an in-app player.</span>
+              </li>
+              <li>
+                <Link to="/project/05" className="rounded-sm font-medium text-primary underline decoration-1 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">Prompt Engine case study</Link>
+                <span className="block text-sm text-secondary">A React tool for turning rough instructions into reusable prompts.</span>
+              </li>
+            </ul>
           </div>
         </div>
 
@@ -327,10 +336,7 @@ export default function Hero() {
           <p className={`hero-status m-0 ${labelClass}`} />
         )}
 
-        {/* This is the hero's only call to action, and it used to be
-            `max-md:hidden` — gone on the most common viewport. The collision
-            it was hiding from was two mono labels sharing one line at 0.2em
-            tracking, so below 560px they stack instead. */}
+        {/* The featured links lead to two case studies; this jumps to the full index. */}
         <a href="#work" className={`hero-jump ${labelClass}`}>
           Selected work
           <span className="hero-jump__arrow" aria-hidden="true">
