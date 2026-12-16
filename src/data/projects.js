@@ -32,7 +32,7 @@ import promptHero from '../assets/images/hero/prompthero.png'
 // components counting the same projects differently is exactly the kind
 // of thing this layout is not allowed to do. Deliberate rather than
 // chronological: strongest thing first.
-export const featuredOrder = ['07', '05', '02', '08', '06', '01']
+export const featuredOrder = ['02', '05', '08', '07', '06', '01']
 
 export const projectsData = {
   '07': {
