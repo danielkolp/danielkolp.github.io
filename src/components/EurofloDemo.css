@@ -7,8 +7,10 @@
   --ef-paper: #fff;
   --ef-text: #102f48;
   --ef-muted: #4b6579;
+  --ef-ease: cubic-bezier(0.22, 0.68, 0.35, 1);
   position: relative;
   overflow: hidden;
+  overflow-anchor: none;
   border: 1px solid var(--ef-edge);
   border-radius: 0.85rem;
   background: var(--ef-paper);
@@ -42,13 +44,27 @@
 .ef-demo__simulation { color: #bbddf1; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.085em; text-transform: uppercase; }
 
 .ef-demo__role {
+  --ef-role-inset: 0.2rem;
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 0.2rem;
+  padding: var(--ef-role-inset);
   border: 1px solid #57819e;
   border-radius: 0.48rem;
   background: #061f34;
 }
+
+.ef-demo__role::before {
+  position: absolute;
+  z-index: -1;
+  inset: var(--ef-role-inset) auto var(--ef-role-inset) var(--ef-role-inset);
+  width: calc(50% - var(--ef-role-inset));
+  border-radius: 0.31rem;
+  background: #deeffd;
+  content: '';
+}
+.ef-demo__role[data-active='client']::before { transform: translateX(100%); }
 
 .ef-demo__role button {
   min-height: 2.6rem;
@@ -63,7 +79,7 @@
   white-space: nowrap;
 }
 
-.ef-demo__role button[aria-pressed='true'] { background: #deeffd; color: #123957; }
+.ef-demo__role button[aria-pressed='true'] { color: #123957; }
 .ef-demo__role button[aria-pressed='false']:hover { background: #1d4766; }
 
 .ef-demo__reset {
@@ -129,7 +145,8 @@
   padding: clamp(1rem, 3.5vw, 2.25rem);
   background: radial-gradient(ellipse at 100% 0%, #deefff94 0%, #ffffff00 56%), var(--ef-paper);
 }
-.ef-demo__screen { max-width: 42rem; }
+.ef-demo__screen-frame { overflow: hidden; }
+.ef-demo__screen { max-width: 42rem; display: flow-root; }
 .ef-demo__status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.44rem 0.73rem; }
 .ef-demo__status > span:first-child {
   display: inline-flex;
@@ -168,7 +185,7 @@
 .ef-demo__totals { border-top: 1px solid var(--ef-edge); border-radius: 0 0 0.65rem 0.65rem; background: #eef6fc; color: var(--ef-ink); font-size: 0.85rem; font-weight: 650; }
 .ef-demo__balance { font-size: 0.98rem; font-weight: 700; }
 
-.ef-demo__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+.ef-demo__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; margin-top: 1rem; }
 .ef-demo__actions button {
   display: inline-flex;
   min-height: 2.8rem;
@@ -184,6 +201,11 @@
   text-align: left;
 }
 .ef-demo__primary { background: var(--ef-ocean); color: #fff; }
+.ef-demo__extra-action { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; }
+.ef-demo__extra-action[data-show='true'] { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
+.ef-demo__extra-action > div { min-height: 0; overflow: hidden; }
+.ef-demo__extra-action[data-show='true'] > div:focus-within { overflow: visible; }
+.ef-demo__extra-action button:focus-visible { outline-offset: -4px; }
 .ef-demo__primary:hover { background: #003c70; }
 .ef-demo__secondary { border-color: #abc7db !important; background: #fff; color: var(--ef-ocean); }
 .ef-demo__secondary:hover { background: #eaf5fd; }
@@ -199,10 +221,79 @@
   font-size: 0.74rem;
 }
 
+.ef-receipt-position {
+  --ef-receipt-width: min(23rem, calc(100% - 1.5rem));
+  position: fixed;
+  z-index: 190;
+  bottom: clamp(max(0.75rem, env(safe-area-inset-bottom)), calc(100% - var(--ef-receipt-y) + 0.75rem), max(0.75rem, calc(100% - 10rem)));
+  left: clamp(0.75rem, calc(var(--ef-receipt-x) - var(--ef-receipt-width) / 2), calc(100% - var(--ef-receipt-width) - 0.75rem));
+  width: var(--ef-receipt-width);
+  pointer-events: none;
+}
+.ef-receipt {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem 0.78rem;
+  padding: 0.82rem 0.95rem;
+  border: 1px solid #77b0a6;
+  border-radius: 0.65rem;
+  background: #0b314f;
+  color: #fff;
+  box-shadow: 0 14px 32px #06243b59;
+  font: 0.83rem/1.4 var(--font-mono), system-ui, sans-serif;
+  text-shadow: none;
+}
+.ef-receipt__check {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #c6f2dd;
+  color: #106048;
+}
+.ef-receipt__check svg { width: 1.1rem; height: 1.1rem; stroke: currentColor; stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.ef-receipt__text { display: grid; min-width: 0; gap: 0.12rem; text-align: left; }
+.ef-receipt__text strong { font-size: 0.94rem; }
+.ef-receipt__text span { color: #dbedf7; font-variant-numeric: tabular-nums; }
+.ef-receipt__progress {
+  overflow: hidden;
+  height: 0.26rem;
+  grid-column: 1 / -1;
+  border-radius: 1rem;
+  background: #436379;
+}
+.ef-receipt__progress span {
+  display: block;
+  width: 100%;
+  height: inherit;
+  border-radius: inherit;
+  background: #b3efd1;
+  transform: scaleX(var(--ef-receipt-to));
+  transform-origin: left;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .ef-demo__screen { animation: ef-demo-arrive 210ms cubic-bezier(0.2, 0.73, 0.35, 1) both; }
-  .ef-demo__actions button { transition: background-color 160ms ease, border-color 160ms ease; }
-  @keyframes ef-demo-arrive { from { opacity: 0; transform: translateY(0.32rem); } to { opacity: 1; transform: translateY(0); } }
+  .ef-demo__screen-frame { transition: height 260ms var(--ef-ease); }
+  .ef-demo__role::before { transition: transform 240ms var(--ef-ease); }
+  .ef-demo__role button { transition: color 170ms ease, background-color 170ms ease; }
+  .ef-demo__step-number { transition: background 240ms ease, border-color 240ms ease, color 240ms ease; }
+  .ef-demo__steps li[data-state='current'] .ef-demo__step-number { animation: ef-demo-step 340ms var(--ef-ease) both; }
+  .ef-demo__step-number svg, .ef-demo__action-label { animation: ef-demo-action-in 240ms var(--ef-ease) both; }
+  .ef-demo__actions button, .ef-demo__role button, .ef-demo__reset { transition: color 170ms ease, background-color 170ms ease, border-color 170ms ease, transform 170ms var(--ef-ease); }
+  .ef-demo__actions button:active, .ef-demo__role button:active, .ef-demo__reset:active:not(:disabled) { transform: scale(0.975); transition-duration: 85ms; }
+  .ef-demo__extra-action { transition: grid-template-rows 230ms var(--ef-ease), opacity 180ms ease, visibility 0s linear 230ms; }
+  .ef-demo__extra-action[data-show='true'] { transition: grid-template-rows 230ms var(--ef-ease), opacity 180ms ease, visibility 0s; }
+  .ef-receipt { animation: ef-receipt-in 290ms cubic-bezier(0.22, 0.68, 0.35, 1) both, ef-receipt-out 220ms ease 3.18s forwards; }
+  .ef-receipt__check path { stroke-dasharray: 1; animation: ef-receipt-draw 430ms cubic-bezier(0.22, 0.68, 0.35, 1) 110ms both; }
+  .ef-receipt__progress span { animation: ef-receipt-fill 700ms cubic-bezier(0.22, 0.68, 0.35, 1) 140ms both; }
+  @keyframes ef-demo-step { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.13); } }
+  @keyframes ef-demo-action-in { from { opacity: 0.55; transform: translateY(0.14rem); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes ef-receipt-in { from { opacity: 0; transform: translateY(0.75rem) scale(0.97); } to { opacity: 1; transform: none; } }
+  @keyframes ef-receipt-out { to { opacity: 0; transform: translateY(-0.26rem); } }
+  @keyframes ef-receipt-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes ef-receipt-fill { from { transform: scaleX(var(--ef-receipt-from)); } to { transform: scaleX(var(--ef-receipt-to)); } }
 }
 
 @media (max-width: 650px) {
@@ -229,6 +320,7 @@
   .ef-demo__lines { font-size: 0.81rem; }
   .ef-demo__actions { align-items: stretch; flex-direction: column; }
   .ef-demo__actions button { width: 100%; }
+  .ef-demo__extra-action > div { padding-top: 0.5rem; }
   .ef-demo__foot { padding-inline: 0.75rem; }
 }
 
