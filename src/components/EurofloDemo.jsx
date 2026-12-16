@@ -1,4 +1,6 @@
-import { useReducer, useRef } from 'react'
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { LuArrowRight, LuCheck, LuClipboardList, LuReceipt, LuRotateCcw } from 'react-icons/lu'
 import './EurofloDemo.css'
 
@@ -214,25 +216,121 @@ function Timeline({ state, paid }) {
   )
 }
 
+// Keep checkout and approval confirmation close to the action, including on short
+// screens where the top of the embedded workspace is above the viewport.
+function Receipt({ receipt }) {
+  if (!receipt) return null
+  const style = {
+    '--ef-receipt-x': receipt.x + 'px',
+    '--ef-receipt-y': receipt.y + 'px',
+    '--ef-receipt-from': receipt.from,
+    '--ef-receipt-to': receipt.to,
+  }
+  return createPortal(
+    <div className="ef-receipt-position" style={style} aria-hidden="true">
+      <div className="ef-receipt">
+        <span className="ef-receipt__check">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" pathLength="1" /></svg>
+        </span>
+        <div className="ef-receipt__text">
+          <strong>{receipt.title}</strong>
+          <span>{receipt.detail}</span>
+        </div>
+        {receipt.to !== undefined && <div className="ef-receipt__progress"><span /></div>}
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+const PANEL_EASE = [0.22, 0.68, 0.35, 1]
+
+function ScenePanel({ identity, children }) {
+  const reduced = useReducedMotion()
+  const frame = useRef(null)
+  const content = useRef(null)
+
+  useLayoutEffect(() => {
+    const box = frame.current
+    const inner = content.current
+    if (reduced || typeof ResizeObserver === 'undefined' || !box || !inner) return
+    const syncHeight = () => {
+      box.style.height = inner.getBoundingClientRect().height + 'px'
+    }
+    syncHeight()
+    const observer = new ResizeObserver(syncHeight)
+    observer.observe(inner)
+    return () => {
+      observer.disconnect()
+      box.style.height = ''
+    }
+  }, [reduced])
+
+  return (
+    <div className="ef-demo__screen-frame" ref={frame}>
+      <div className="ef-demo__screen-inner" ref={content}>
+        {reduced ? <div className="ef-demo__screen">{children}</div> : (
+          <AnimatePresence initial={false} mode="wait">
+            <motion.div
+              className="ef-demo__screen"
+              key={identity}
+              initial={{ opacity: 0, y: 7 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.25, ease: PANEL_EASE } }}
+              exit={{ opacity: 0, y: -5, transition: { duration: 0.12, ease: 'easeIn' } }}
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function EurofloDemo() {
   const [state, dispatch] = useReducer(reducer, initial)
   const primaryRef = useRef(null)
+  const [receipt, setReceipt] = useState(null)
+  const receiptId = useRef(0)
   const total = BASE_LINES.reduce((sum, line) => sum + line.cents, state.includeSealing ? SEALING.cents : 0)
   const deposit = Math.round(total * 0.3)
   const paid = state.phase === 6 ? total : state.phase === 5 ? deposit : 0
   const scene = getScene(state, deposit, total - paid)
   const hasChanged = state.phase > 0 || state.role === 'client' || state.declined
   const activityOnly = state.phase === 6 && state.role === 'contractor'
-  const enterPrimary = () => dispatch({
-    type: activityOnly ? 'reset' : 'primary',
-    nextRole: scene.nextRole,
-  })
+  const primaryText = activityOnly ? 'Run again' : scene.primary
+
+  useEffect(() => {
+    if (!receipt) return
+    const timer = window.setTimeout(() => setReceipt(null), 3400)
+    return () => window.clearTimeout(timer)
+  }, [receipt])
+
+  const showReceipt = (target, title, detail, from, to) => {
+    const rect = target.getBoundingClientRect()
+    setReceipt({ id: ++receiptId.current, x: rect.left + rect.width / 2, y: rect.top, title, detail, from, to })
+  }
+
+  const enterPrimary = (event) => {
+    if (activityOnly) setReceipt(null)
+    else if (state.phase === 2 && state.role === 'client') {
+      showReceipt(event.currentTarget, 'Estimate approved', 'The contractor can now invoice.')
+    } else if (state.phase === 4 && state.role === 'client') {
+      showReceipt(event.currentTarget, 'Deposit received', money(total - deposit) + ' remaining', 0, deposit / total)
+    } else if (state.phase === 5 && state.role === 'client') {
+      showReceipt(event.currentTarget, 'Invoice paid', money(0) + ' balance due', deposit / total, 1)
+    }
+    dispatch({ type: activityOnly ? 'reset' : 'primary', nextRole: scene.nextRole })
+  }
 
   const reset = () => {
     primaryRef.current?.focus({ preventScroll: true })
+    setReceipt(null)
     dispatch({ type: 'reset' })
   }
-  const enterSecondary = () => {
+  const enterSecondary = (event) => {
+    if (!scene.secondary) return
+    if (state.phase === 4) showReceipt(event.currentTarget, 'Invoice paid', money(0) + ' balance due', 0, 1)
     primaryRef.current?.focus({ preventScroll: true })
     dispatch({ type: state.phase === 2 ? 'decline' : 'pay-full' })
   }
@@ -244,7 +342,7 @@ export default function EurofloDemo() {
           <strong>Euroflo</strong>
           <span className="ef-demo__simulation">Demo</span>
         </div>
-        <div className="ef-demo__role" role="group" aria-label="Whose view to show">
+        <div className="ef-demo__role" data-active={state.role} role="group" aria-label="Whose view to show">
           <button type="button" aria-pressed={state.role === 'contractor'} onClick={() => dispatch({ type: 'role', role: 'contractor' })}>Contractor</button>
           <button type="button" aria-pressed={state.role === 'client'} onClick={() => dispatch({ type: 'role', role: 'client' })}>Client</button>
         </div>
@@ -256,7 +354,7 @@ export default function EurofloDemo() {
       <div className="ef-demo__layout">
         <Timeline state={state} paid={paid} />
         <section className="ef-demo__work" aria-labelledby="euroflo-demo-screen">
-          <div className="ef-demo__screen" key={state.role + state.phase + state.declined}>
+          <ScenePanel identity={state.role + state.phase + state.declined}>
             <div className="ef-demo__status">
               <span data-tone={scene.tone}><span aria-hidden="true" />{scene.tag}</span>
               <span>{state.role === 'client' ? 'Client portal' : 'Contractor workspace'}</span>
@@ -264,17 +362,19 @@ export default function EurofloDemo() {
             <h3 id="euroflo-demo-screen">{scene.title}</h3>
             <p>{scene.copy}</p>
             <Document scene={scene} state={state} lines={BASE_LINES} total={total} paid={paid} dispatch={dispatch} />
-          </div>
+          </ScenePanel>
           <div className="ef-demo__actions">
             <button type="button" ref={primaryRef} className="ef-demo__primary" onClick={enterPrimary}>
-              {activityOnly ? 'Run again' : scene.primary}
+              <span className="ef-demo__action-label" key={primaryText}>{primaryText}</span>
               {activityOnly || state.declined ? <LuRotateCcw aria-hidden="true" /> : <LuArrowRight aria-hidden="true" />}
             </button>
-            {scene.secondary && (
-              <button type="button" className="ef-demo__secondary" onClick={enterSecondary}>
-                {scene.secondary}
-              </button>
-            )}
+            <div className="ef-demo__extra-action" data-show={!!scene.secondary} inert={!scene.secondary}>
+              <div>
+                <button type="button" className="ef-demo__secondary" onClick={enterSecondary}>
+                  <span className="ef-demo__action-label" key={scene.secondary}>{scene.secondary}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </section>
       </div>
@@ -283,6 +383,7 @@ export default function EurofloDemo() {
         <span>No account, messages or payments</span>
       </div>
       <span role="status" aria-atomic="true" className="sr-only">{state.announcement}</span>
+      <Receipt key={receipt?.id} receipt={receipt} />
     </div>
   )
 }
