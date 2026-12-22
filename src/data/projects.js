@@ -221,6 +221,15 @@ export const projectsData = {
       'It runs on Groq and Llama 70B, but the actual product is the way it makes you think about what you are asking for.'
     ],
     summary: "Designed the input workflow, built the React interface, and defined the API response format.",
+    sourceLink: 'https://github.com/danielkolp/promptengine',
+    proof: {
+      title: 'Handling a broken API response',
+      text: 'A working request can still come back with the wrong data. The client checks the response content type, parses JSON and verifies the required fields before the interface uses the result. A missing API route that returns HTML gets a different error from malformed JSON or a network failure.',
+      try: 'Use the demo to refine a request with a specific constraint, then check that the constraint survives in the refined version.',
+      links: [
+        { label: 'Response parsing and error handling', href: 'https://github.com/danielkolp/promptengine/blob/0bf4191f064ba51b03e86267aa931eae19897996/src/utils/groqClient.js#L185-L257' },
+      ],
+    },
     context: "Personal project",
     demoGuide: "Try: “Write a five-item packing checklist for a rainy day hike.”",
     technologies: ['REACT', 'VITE', 'NODE.JS', 'GROQ', 'UX DESIGN'],
@@ -279,6 +288,15 @@ export const projectsData = {
       'The goal was to make a browser 3D world that feels like a place you move through rather than a demo you click at.',
     ],
     summary: "Built the painting interaction and tuned character movement; synchronized drawing and movement with Socket.IO.",
+    sourceLink: 'https://github.com/danielkolp/graffiti-game',
+    proof: {
+      title: 'Seeing a stroke before letting go',
+      text: 'Drawing used to feel a step behind the pointer. The drawing system separates the temporary preview from the finished stroke. Pointer movement updates the preview, and releasing the pointer commits the stroke. The same cleanup runs on pointer cancellation.',
+      try: 'On desktop, hold down the drawing control and move across a wall. Look for immediate feedback before releasing the control.',
+      links: [
+        { label: 'Pointer events and stroke finalization', href: 'https://github.com/danielkolp/graffiti-game/blob/cea1d28601b9144b8a67e846d777173cc0173e4e/public/game/DrawingSystem.js#L445-L552' },
+      ],
+    },
     context: "Personal prototype",
     demoGuide: "Best tried on desktop. The gallery also shows the in-game view and Blender experiments.",
     technologies: ['THREE.JS', 'WEBGL', 'JAVASCRIPT', 'VITE', 'BLENDER'],
@@ -359,6 +377,16 @@ export const projectsData = {
       'You swipe to keep or skip, mark the ones you love as gems, and send anything good straight to your streaming platform of choice.'
     ],
     summary: "Designed the keep-or-skip flow and built the search, ranking, and playlist interactions.",
+    sourceLink: 'https://github.com/danielkolp/crates',
+    proof: {
+      title: 'Keeping the next track ready',
+      text: 'The swipe queue tracks which video IDs have already been seen, so skipping a song advances to the next unvisited one. New discovery results load when the queue runs low. The API client also caches matching searches and shares duplicate requests that are already in flight, rather than spending quota twice.',
+      try: 'Open Crates, start a discovery session, enter Swipe mode and use Skip. The card should advance without having to start a new search.',
+      links: [
+        { label: 'Swipe queue and actions', href: 'https://github.com/danielkolp/crates/blob/c22944e467dd47d52668b353a64dcc25647ee13d/src/App.jsx#L1214-L1286' },
+        { label: 'Search cache and request deduplication', href: 'https://github.com/danielkolp/crates/blob/c22944e467dd47d52668b353a64dcc25647ee13d/src/api/youtubeClient.js#L2995-L3035' },
+      ],
+    },
     context: "Personal project",
     demoGuide: "Start a discovery session, then try keeping or skipping a track.",
     technologies: ['REACT', 'YOUTUBE DATA', 'RANKING SIGNALS', 'UX DESIGN'],
