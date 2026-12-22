@@ -266,6 +266,30 @@ export default function ProjectPage() {
             </div>
           </header>
 
+          {currentProject.proof && (
+            <section
+              className="reveal mt-7 grid gap-5 border-t border-line pt-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12"
+              aria-labelledby="project-proof-title"
+            >
+              <div className="grid content-start gap-2">
+                <p className="editorial-kicker m-0">Under the hood</p>
+                <h2 id="project-proof-title" className="m-0 font-serif text-[clamp(1.6rem,3vw,2.3rem)] font-normal leading-tight">
+                  {currentProject.proof.title}
+                </h2>
+                <p className="m-0 max-w-[58ch] text-secondary">{currentProject.proof.text}</p>
+              </div>
+              <div className="grid content-start justify-items-start gap-2">
+                <p className="editorial-kicker m-0">Try it</p>
+                <p className="m-0 max-w-[50ch] text-secondary">{currentProject.proof.try}</p>
+                {currentProject.proof.links.map((link) => (
+                  <a key={link.href} href={link.href} className="editorial-link">
+                    {link.label} <span aria-hidden="true">↗</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
           {hasEurofloDemo && (
             <section id="euroflo-demo" className="mt-[clamp(3rem,7vw,6rem)] scroll-mt-24 border-t border-line pt-5" aria-labelledby="euroflo-demo-title">
               <p className="editorial-kicker m-0">Interactive demo</p>
