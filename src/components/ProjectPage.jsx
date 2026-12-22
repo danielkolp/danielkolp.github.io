@@ -243,16 +243,16 @@ export default function ProjectPage() {
               </div>
               <div className="grid content-start justify-items-start gap-2">
                 {hasEurofloDemo && (
-                  <Link to="#euroflo-demo" className="editorial-link">
+                  <Link to="#euroflo-demo" className="editorial-link editorial-link--primary">
                     Try the interactive demo <span aria-hidden="true">↓</span>
                   </Link>
                 )}
                 {currentProject.link ? (
-                  <a href={currentProject.link} className="editorial-link">
+                  <a href={currentProject.link} className={`editorial-link ${hasEurofloDemo ? '' : 'editorial-link--primary'}`}>
                     {currentProject.demoLabel ?? 'Try the demo'} <span aria-hidden="true">↗</span>
                   </a>
                 ) : (
-                  <a href="#project-gallery" className="editorial-link">
+                  <a href="#project-gallery" className="editorial-link editorial-link--primary">
                     View screenshots <span aria-hidden="true">↓</span>
                   </a>
                 )}
@@ -282,7 +282,7 @@ export default function ProjectPage() {
                 <p className="editorial-kicker m-0">Try it</p>
                 <p className="m-0 max-w-[50ch] text-secondary">{currentProject.proof.try}</p>
                 {currentProject.proof.links.map((link) => (
-                  <a key={link.href} href={link.href} className="editorial-link">
+                  <a key={link.href} href={link.href} className="editorial-link editorial-link--source">
                     {link.label} <span aria-hidden="true">↗</span>
                   </a>
                 ))}
@@ -327,9 +327,6 @@ export default function ProjectPage() {
                 </div>
               )}
             </div>
-            {/* "Fig. 01 — <Project> — primary interface" sat here, directly
-                under an h1 carrying the same project name. The image is the
-                first thing on the page; it does not need to be introduced. */}
           </figure>
         </div>
       </section>
