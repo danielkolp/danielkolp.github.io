@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-CA">
+<html lang="en-CA" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -8,7 +8,7 @@
     <meta name="google-site-verification" content="mdLW7ndwQiiaMqewp8bEzLwisJsn4WsADXMdDtTgCy8" />
     <meta name="author" content="Daniel Kolpakov" />
     <meta name="robots" content="index,follow" />
-    <meta name="theme-color" content="#fff8ee" />
+    <meta name="theme-color" content="#181613" />
     <link rel="canonical" href="https://danielkolp.github.io/" />
 
     <meta property="og:site_name" content="Daniel Kolpakov Portfolio" />
@@ -62,13 +62,14 @@
       (() => {
         let storedTheme = null
         try {
-          storedTheme = window.localStorage.getItem('theme')
+          storedTheme = window.localStorage.getItem('portfolio-theme')
         } catch {
           storedTheme = null
         }
-        const theme = storedTheme === 'dark' ? 'dark' : 'light'
+        const theme = storedTheme === 'light' ? 'light' : 'dark'
         document.documentElement.dataset.theme = theme
         document.documentElement.style.colorScheme = theme
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f4eee2' : '#181613')
       })()
     </script>
     <title>Daniel Kolpakov | Web Designer &amp; Front-End Developer in Vancouver</title>
