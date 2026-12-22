@@ -197,8 +197,7 @@ export default function About() {
           >
             <img
               src={aboutHome}
-              // Decorative: the figcaption underneath already names it, and
-              // an alt that restates "a graphic" is noise in a screen reader.
+              // Decorative artwork; the surrounding content is complete without it.
               alt=""
               width={1024}
               height={1536}
@@ -206,10 +205,6 @@ export default function About() {
               loading="lazy"
               className="plate-ink h-auto w-full"
             />
-            <figcaption className="editorial-caption font-mono">
-              <span>Fig. 01</span>
-              <span>Abstractive Line Art</span>
-            </figcaption>
           </figure>
         </div>
 
