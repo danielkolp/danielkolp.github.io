@@ -426,6 +426,77 @@
     border-color: rgb(var(--color-accent));
   }
 
+  /* Action links are controls; the larger project rows remain editorial navigation. */
+  .editorial-link:not(.editorial-grid) {
+    min-height: 44px;
+    max-width: 100%;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid rgb(var(--color-border-strong) / 0.42);
+    border-radius: 3px;
+    background: rgb(var(--color-surface));
+    color: rgb(var(--color-text-primary));
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.35;
+    text-transform: none;
+    text-shadow: none;
+    overflow-wrap: anywhere;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+
+  .editorial-link:not(.editorial-grid) > span[aria-hidden="true"] {
+    flex: 0 0 auto;
+    display: inline-grid;
+    width: 1.5rem;
+    height: 1.5rem;
+    place-items: center;
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .editorial-link:not(.editorial-grid):hover,
+  .editorial-link:not(.editorial-grid):focus-visible {
+    background: rgb(var(--color-raised));
+    border-color: rgb(var(--color-accent));
+    color: rgb(var(--color-text-primary));
+  }
+
+  .editorial-link.editorial-link--primary:not(.editorial-grid) {
+    background: rgb(var(--color-text-primary));
+    color: rgb(var(--color-bg));
+    border-color: rgb(var(--color-text-primary));
+  }
+
+  .editorial-link.editorial-link--primary:not(.editorial-grid):hover,
+  .editorial-link.editorial-link--primary:not(.editorial-grid):focus-visible {
+    background: rgb(var(--color-accent));
+    color: rgb(var(--color-accent-contrast));
+    border-color: rgb(var(--color-accent));
+  }
+
+  .editorial-link.editorial-link--source:not(.editorial-grid) {
+    width: min(100%, 32rem);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .editorial-link:not(.editorial-grid) > span[aria-hidden="true"] {
+      transition: transform 180ms ease;
+    }
+
+    .editorial-link:not(.editorial-grid):hover > span[aria-hidden="true"] {
+      transform: translateX(2px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editorial-link:not(.editorial-grid) {
+      transition: none;
+    }
+  }
+
   .editorial-colophon {
     border-top: var(--rule-page);
     border-bottom: var(--rule-page);

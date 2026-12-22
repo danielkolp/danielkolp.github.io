@@ -1,8 +1,6 @@
-import promptEngine1 from '../assets/images/promptenginegallery/promptengine1.png'
 import graffitiGame1 from '../assets/images/graffitigamenew1.png'
 import cratesImg1 from '../assets/images/cratesgallery/cratesimg1.png'
 import cratesImg2 from '../assets/images/cratesgallery/cratesimg2.png'
-import councilImg1 from '../assets/images/councilgallery/councilimg1.png'
 
 // Every entry is a line the resume claims, paired with where it came from.
 // `claim` is matched against the flattened text of the PDF, so it has to be the
@@ -16,7 +14,7 @@ export const resumeEvidence = [
   {
     id: 'summary-stack',
     heading: "Where I've used this stack",
-    claim: "building responsive web experiences using React, JavaScript, TypeScript, Next.js, Tailwind CSS, REST APIs, and modern frontend tooling.",
+    claim: "I build responsive client websites and React interfaces.",
     sources: [
       {
         title: 'Prompt Engine',
@@ -33,19 +31,19 @@ export const resumeEvidence = [
   },
   {
     id: 'summary-design-dev',
-    heading: 'I did the design and the build on this one',
-    claim: "UI/UX design, API integration, accessibility, performance optimization, and maintainable component-based interfaces.",
-    image: councilImg1,
+    heading: 'API and mobile layout examples',
+    claim: "API integration, mobile layout fixes and testing across desktop and mobile",
+    image: cratesImg1,
     sources: [
       {
-        title: 'Council',
-        detail: 'I drew the design system and every screen in Figma first, then built the app from it.',
-        to: '/project/06',
+        title: 'Crates',
+        detail: 'The swipe queue, search cache and API request handling are linked in the case study.',
+        to: '/project/02',
       },
       {
-        title: 'Prototype gallery',
-        detail: "Screenshots of the prototype show how the design translated into the interface.",
-        to: '/project/06#project-gallery',
+        title: 'Freelance site work',
+        detail: 'Mobile landing page and pricing revisions on a live product website.',
+        to: '/#client-work',
       },
     ],
   },
@@ -77,7 +75,7 @@ export const resumeEvidence = [
       {
         title: 'This site',
         detail:
-          'The name in the header is drawn in WebGL, so it warps under your cursor. I wrote that shader, the click splash and the theme wipe by hand.',
+          'The name in the header uses WebGL to warp under the cursor; the site also includes a click splash and a theme wipe.',
         to: '/',
       },
     ],
@@ -117,7 +115,7 @@ export const resumeEvidence = [
   {
     id: 'skills-platforms',
     heading: 'How this stuff gets deployed',
-    claim: 'Git, GitHub, Vercel, Squarespace, WordPress, Chrome DevTools',
+    claim: 'Git, GitHub, Vercel, Squarespace, Chrome DevTools',
     sources: [
       { title: 'This site', detail: 'Builds and deploys from GitHub Actions every time I push.', to: '/' },
       {
@@ -161,31 +159,29 @@ export const resumeEvidence = [
   {
     id: 'freelance-projects',
     heading: 'My freelance work',
-    claim: "Design and develop responsive websites and digital experiences around client goals",
+    claim: "Updated a client landing page so visitors could start a trial on mobile without scrolling.",
     sources: [
-      { title: 'About', detail: 'My freelance work is separate from the personal projects shown on this site.', to: '/#about' },
+      { title: 'Freelance website case', detail: 'A real client project: landing page, mobile layout, pricing and trial copy.', to: '/#client-work' },
     ],
   },
   {
     id: 'projects-line',
     heading: "There's a write-up for each one",
-    claim: 'Crates, Council, Prompt Engine, Graffiti Game',
+    claim: 'Crates and Prompt Engine',
     sources: [
       { title: 'Crates', detail: 'Music discovery that ranks underground tracks by how buried they are.', to: '/project/02' },
-      { title: 'Council', detail: 'A room of AI characters built to disagree with your idea.', to: '/project/06' },
       { title: 'Prompt Engine', detail: 'Turns a rough idea into a structured prompt.', to: '/project/05' },
-      { title: 'Graffiti Game', detail: 'A multiplayer 3D world you spray paint.', to: '/project/01' },
     ],
   },
   {
     id: 'proj-shipped',
     heading: 'From a brief to a build',
-    claim: "Translate business requirements into site structure, UI/UX flows, reusable components, interactive interfaces, and practical technical solutions from discovery through delivery.",
+    claim: "Build responsive pages and reusable sections based on client requirements",
     sources: [
       {
-        title: 'Council',
-        detail: "A personal example of splitting a complex interaction into topic setup, debate, and verdict.",
-        to: '/project/06',
+        title: 'Freelance website case',
+        detail: "A live marketing page updated in response to client feedback.",
+        to: '/#client-work',
       },
       { title: 'Crates', detail: 'A personal example of turning a discovery problem into a keep-or-skip flow.', to: '/project/02' },
     ],
@@ -193,14 +189,9 @@ export const resumeEvidence = [
   {
     id: 'proj-react',
     heading: 'What I actually built with it',
-    claim: "Built responsive, component-based interfaces using React, JavaScript, TypeScript, Tailwind CSS, and modern frontend development practices.",
-    image: promptEngine1,
+    claim: "Crates: Built a React music discovery interface with API search, filters and an embedded player.",
+    image: cratesImg1,
     sources: [
-      {
-        title: 'Prompt Engine',
-        detail: 'Intent gets split into goal, constraint, style and format pills, and the app puts the prompt together from those.',
-        to: '/project/05',
-      },
       {
         title: 'Crates',
         detail: 'A swipe deck, a Gem Score out of ten, and confidence badges that admit when the metadata is guessing.',
@@ -211,7 +202,7 @@ export const resumeEvidence = [
   {
     id: 'proj-animation',
     heading: 'The part that took longest to get right',
-    claim: "Created interactive features using GSAP, Three.js, and the Web Audio API;",
+    claim: "motion and interaction, QA, and deployment workflows",
     image: graffitiGame1,
     sources: [
       {
@@ -224,37 +215,37 @@ export const resumeEvidence = [
   },
   {
     id: 'proj-api',
-    heading: 'The messy part of this one',
-    claim: "integrated external APIs and structured application data.",
+    heading: 'Saving and revisiting discoveries',
+    claim: "Crates: Added a separate track browsing view and local saves so listeners could revisit finds.",
     image: cratesImg2,
     sources: [
       {
         title: 'Crates',
         detail:
-          "Each session generates a seed that decides the genre, search terms and year range, then the app pulls the video details and filters out everything that isn't music.",
+          "A dedicated swipe queue tracks which tracks have already been seen; local saves let listeners revisit finds.",
         to: '/project/02',
       },
-      { title: 'Council', detail: "Locked to a JSON contract so the model and the interface don't drift apart.", to: '/project/06' },
     ],
   },
   {
     id: 'proj-figma',
-    heading: 'From design system to interface',
-    claim: "Produced wireframes, prototypes, interface designs, and visual systems in Figma",
+    heading: 'Reusable UI and web quality',
+    claim: "reusable components and web accessibility.",
     sources: [
       {
-        title: 'Council design system',
-        detail: 'The components and screens I built the app from.',
-        to: '/project/06#project-gallery',
+        title: 'Freelance website case',
+        detail: 'Revisions to a live marketing site based on the trial flow and client feedback.',
+        to: '/#client-work',
       },
+      { title: 'This résumé viewer', detail: 'Keyboard-accessible highlights and image preview controls.', to: '/resume' },
     ],
   },
   {
     id: 'proj-responsive',
     heading: "Built for the screen it's meant for",
-    claim: "then tested layouts across desktop and mobile devices.",
+    claim: "Tested the deployed layout at mobile and desktop widths.",
     sources: [
-      { title: 'Crates', detail: 'The whole thing is a swipe loop, which only really makes sense on a phone.', to: '/project/02' },
+      { title: 'Freelance website case', detail: 'Mobile and desktop QA on a deployed marketing website.', to: '/#client-work' },
       { title: 'This viewer', detail: 'Fits the whole page on a desktop and switches to fit-width on a phone.', to: '/resume' },
     ],
   },
@@ -288,7 +279,7 @@ export const resumeEvidence = [
   {
     id: 'portfolio-casestudies',
     heading: 'Read one and see',
-    claim: "Structured project case studies to communicate design decisions, development processes, technical approaches, and outcomes.",
+    claim: "Added individual project pages, page metadata and a sitemap",
     sources: [
       {
         title: 'Council',

@@ -183,7 +183,7 @@ export default function Seo() {
     upsertMeta('name', 'description', seo.description)
     upsertMeta('name', 'robots', seo.noindex ? 'noindex,follow' : 'index,follow')
     upsertMeta('name', 'author', personProfile.name)
-    upsertMeta('name', 'theme-color', '#0a0a0a')
+    upsertMeta('name', 'theme-color', document.documentElement.dataset.theme === 'light' ? '#f4eee2' : '#181613')
 
     upsertMeta('property', 'og:site_name', 'Daniel Kolpakov Portfolio')
     upsertMeta('property', 'og:type', seo.type)

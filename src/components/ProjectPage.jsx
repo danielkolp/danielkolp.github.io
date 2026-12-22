@@ -243,16 +243,16 @@ export default function ProjectPage() {
               </div>
               <div className="grid content-start justify-items-start gap-2">
                 {hasEurofloDemo && (
-                  <Link to="#euroflo-demo" className="editorial-link">
+                  <Link to="#euroflo-demo" className="editorial-link editorial-link--primary">
                     Try the interactive demo <span aria-hidden="true">↓</span>
                   </Link>
                 )}
                 {currentProject.link ? (
-                  <a href={currentProject.link} className="editorial-link">
+                  <a href={currentProject.link} className={`editorial-link ${hasEurofloDemo ? '' : 'editorial-link--primary'}`}>
                     {currentProject.demoLabel ?? 'Try the demo'} <span aria-hidden="true">↗</span>
                   </a>
                 ) : (
-                  <a href="#project-gallery" className="editorial-link">
+                  <a href="#project-gallery" className="editorial-link editorial-link--primary">
                     View screenshots <span aria-hidden="true">↓</span>
                   </a>
                 )}
@@ -265,6 +265,30 @@ export default function ProjectPage() {
               </div>
             </div>
           </header>
+
+          {currentProject.proof && (
+            <section
+              className="reveal mt-7 grid gap-5 border-t border-line pt-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12"
+              aria-labelledby="project-proof-title"
+            >
+              <div className="grid content-start gap-2">
+                <p className="editorial-kicker m-0">Under the hood</p>
+                <h2 id="project-proof-title" className="m-0 font-serif text-[clamp(1.6rem,3vw,2.3rem)] font-normal leading-tight">
+                  {currentProject.proof.title}
+                </h2>
+                <p className="m-0 max-w-[58ch] text-secondary">{currentProject.proof.text}</p>
+              </div>
+              <div className="grid content-start justify-items-start gap-2">
+                <p className="editorial-kicker m-0">Try it</p>
+                <p className="m-0 max-w-[50ch] text-secondary">{currentProject.proof.try}</p>
+                {currentProject.proof.links.map((link) => (
+                  <a key={link.href} href={link.href} className="editorial-link editorial-link--source">
+                    {link.label} <span aria-hidden="true">↗</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
 
           {hasEurofloDemo && (
             <section id="euroflo-demo" className="mt-[clamp(3rem,7vw,6rem)] scroll-mt-24 border-t border-line pt-5" aria-labelledby="euroflo-demo-title">
@@ -303,9 +327,6 @@ export default function ProjectPage() {
                 </div>
               )}
             </div>
-            {/* "Fig. 01 — <Project> — primary interface" sat here, directly
-                under an h1 carrying the same project name. The image is the
-                first thing on the page; it does not need to be introduced. */}
           </figure>
         </div>
       </section>

@@ -47,7 +47,7 @@ function applyDocumentTheme(theme) {
   root.style.colorScheme = theme
 
   try {
-    window.localStorage.setItem('theme', theme)
+    window.localStorage.setItem('portfolio-theme', theme)
   } catch {
     // Storage can be unavailable in strict privacy modes; the active DOM theme still works.
   }
@@ -63,8 +63,8 @@ export default function Header() {
   const menuButtonRef = useRef(null)
   const menuRef = useRef(null)
   const [theme, setTheme] = useState(() => {
-    if (typeof document === 'undefined') return 'light'
-    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+    if (typeof document === 'undefined') return 'dark'
+    return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
   })
 
   useLayoutEffect(() => {
