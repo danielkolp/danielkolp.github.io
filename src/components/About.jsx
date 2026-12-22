@@ -213,6 +213,19 @@ export default function About() {
           </figure>
         </div>
 
+        <section id="client-work" className="reveal mt-[clamp(2.5rem,4.5vw,3.5rem)] grid gap-5 border-t border-line pt-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" aria-labelledby="client-work-title">
+          <div className="grid content-start gap-2">
+            <p className="editorial-kicker m-0">Freelance work</p>
+            <h3 id="client-work-title" className="m-0 font-serif text-[clamp(1.75rem,3vw,2.75rem)] font-normal leading-tight">
+              A live product website
+            </h3>
+          </div>
+          <div className="grid max-w-[68ch] gap-3 text-secondary">
+            <p className="m-0">A recent client needed their marketing site to explain a software product and its trial more clearly. The work included reorganizing the mobile landing page, moving the product preview higher up, simplifying pricing, and updating the site copy to reflect the trial flow.</p>
+            <p className="m-0">I worked through client feedback and shipped revisions to the live site. The marketing pages and the app are separate, so I coordinated with the client team on the parts of the sign-up and email flow that needed to be handled on the app side. I can talk through the work and the trade-offs in an interview.</p>
+          </div>
+        </section>
+
         {/* The tools, inherited from /about. They close the block rather than
             interrupt it: the two columns above are the claim, and this is the
             evidence, which is the order those two belong in. */}
