@@ -222,7 +222,7 @@ export default function About() {
           </div>
           <div className="grid max-w-[68ch] gap-3 text-secondary">
             <p className="m-0">A recent client needed their marketing site to explain a software product and its trial more clearly. The work included reorganizing the mobile landing page, moving the product preview higher up, simplifying pricing, and updating the site copy to reflect the trial flow.</p>
-            <p className="m-0">I worked through client feedback and shipped revisions to the live site. The marketing pages and the app are separate, so I coordinated with the client team on the parts of the sign-up and email flow that needed to be handled on the app side. I can talk through the work and the trade-offs in an interview.</p>
+            <p className="m-0">I worked through client feedback and shipped revisions to the live site. I checked the deployed layout at desktop and mobile widths and addressed issues raised during the review. I can talk through the work and the trade-offs in an interview.</p>
           </div>
         </section>
 
