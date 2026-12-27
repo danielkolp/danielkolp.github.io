@@ -1,3 +1,5 @@
+import PortfolioAnalytics from './PortfolioAnalytics'
+
 const labelClass =
   'editorial-kicker font-mono text-[0.66rem] uppercase tracking-[0.2em] text-muted'
 
@@ -52,6 +54,7 @@ export default function Footer() {
             <span className="link-sweep">GitHub &#8599;</span>
           </a>
         </div>
+        <PortfolioAnalytics />
       </div>
     </footer>
   )

@@ -13,7 +13,6 @@ import ScrollProgress from './components/ScrollProgress'
 import RevealObserver from './components/RevealObserver'
 import LiquidSplash from './components/LiquidSplash'
 import GrainOverlay from './components/GrainOverlay'
-import PortfolioAnalytics from './components/PortfolioAnalytics'
 
 function ScrollToHash() {
   const location = useLocation()
@@ -102,7 +101,6 @@ function App() {
     >
       <Router>
         <Seo />
-        <PortfolioAnalytics />
         <ScrollToHash />
         <RevealObserver />
         <LiquidSplash />
