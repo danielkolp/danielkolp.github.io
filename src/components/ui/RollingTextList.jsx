@@ -67,11 +67,11 @@ function RollingTextItem({ project, index }) {
   )
 }
 
-function RollingTextList({ projects }) {
+function RollingTextList({ projects, startIndex = 0 }) {
   return (
     <div className="rolling-work-list">
       {projects.map((project, index) => (
-        <RollingTextItem key={project.id} project={project} index={index} />
+        <RollingTextItem key={project.id} project={project} index={index + startIndex} />
       ))}
     </div>
   )
