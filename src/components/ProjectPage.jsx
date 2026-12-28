@@ -218,25 +218,25 @@ export default function ProjectPage() {
 
   return (
     <main className="w-full">
-      <section className="editorial-section border-t-0">
+      <section className="editorial-section !pt-[clamp(2rem,4vw,3.5rem)] border-t-0">
         <div className="page-shell">
           <header className="editorial-grid items-end gap-y-8">
-            <div className="reveal col-span-full flex items-center justify-between gap-6 rule-page-b pb-4">
+            <div className="col-span-full flex items-center justify-between gap-6 rule-page-b pb-4">
               <p className="editorial-kicker m-0">{currentProject.context} · Case study</p>
               <p className="editorial-folio m-0">{currentProject.year}</p>
             </div>
 
-            <h1 className="reveal col-span-12 m-0 max-w-[10ch] font-serif text-[clamp(4.25rem,11vw,10.5rem)] font-normal leading-[0.82] tracking-[-0.045em] lg:col-span-8">
+            <h1 className="col-span-12 m-0 max-w-[13ch] font-serif text-[clamp(3rem,7.2vw,6.5rem)] font-normal leading-[0.82] tracking-[-0.045em] lg:col-span-8">
               {currentProject.title}
             </h1>
 
             <p
-              className="editorial-lede reveal col-span-12 m-0 max-w-[34rem] lg:col-span-4 lg:pb-2"
+              className="editorial-lede col-span-12 m-0 max-w-[34rem] lg:col-span-4 lg:pb-2"
               style={{ '--reveal-delay': '80ms' }}
             >
               {currentProject.subtitle}
             </p>
-            <div className="reveal col-span-full grid gap-5 border-t border-line pt-5 sm:grid-cols-2 lg:gap-12">
+            <div className="col-span-full grid gap-5 border-t border-line pt-5 sm:grid-cols-2 lg:gap-12">
               <div className="grid content-start gap-2">
                 <p className="editorial-kicker m-0">What I did</p>
                 <p className="m-0 max-w-[48ch] text-secondary">{currentProject.summary}</p>
@@ -265,6 +265,28 @@ export default function ProjectPage() {
               </div>
             </div>
           </header>
+
+          <figure
+            className="editorial-figure mt-6"
+          >
+            <div className="aspect-[16/9] overflow-hidden bg-raised/40">
+              {currentProject.image ? (
+                <ZoomableProjectImage
+                  src={currentProject.image}
+                  alt={getProjectImageAlt(currentProject, 'preview')}
+                  className="h-full w-full object-contain"
+                  onOpen={openImagePreview}
+                  loading="eager"
+                  fetchPriority="high"
+                />
+              ) : (
+                <div className="grid h-full place-items-center font-serif text-[clamp(3rem,9vw,8rem)] text-muted">
+                  {currentProject.id}
+                </div>
+              )}
+            </div>
+            {currentProject.imageCaption && <figcaption className="px-3 py-2 text-sm text-secondary">{currentProject.imageCaption}</figcaption>}
+          </figure>
 
           {currentProject.proof && (
             <section
@@ -307,27 +329,7 @@ export default function ProjectPage() {
             </section>
           )}
 
-          <figure
-            className="editorial-figure reveal mt-[clamp(3rem,7vw,6rem)]"
-            style={{ '--reveal-delay': '120ms' }}
-          >
-            <div className="aspect-[16/9] overflow-hidden bg-raised/40">
-              {currentProject.image ? (
-                <ZoomableProjectImage
-                  src={currentProject.image}
-                  alt={getProjectImageAlt(currentProject, 'preview')}
-                  className="h-full w-full object-contain"
-                  onOpen={openImagePreview}
-                  loading="eager"
-                  fetchPriority="high"
-                />
-              ) : (
-                <div className="grid h-full place-items-center font-serif text-[clamp(3rem,9vw,8rem)] text-muted">
-                  {currentProject.id}
-                </div>
-              )}
-            </div>
-          </figure>
+
         </div>
       </section>
 
@@ -407,7 +409,7 @@ export default function ProjectPage() {
             </figure>
           )}
 
-          <div className="mt-[clamp(3.5rem,8vw,7rem)] border-b border-line">
+          <div className="mt-[clamp(2rem,4vw,3.5rem)] border-b border-line">
               {currentProject.details.map((detail, detailIndex) => (
                 <article
                   key={detail.label}
