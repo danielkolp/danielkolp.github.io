@@ -1481,9 +1481,8 @@ html.mobile-menu-open body {
 /* ------------------------------------------------------------------ *
  * The project reel, and what it does to the type beside it.
  *
- * One Canvas 2D ribbon, with the same surface and perspective on every
- * viewport. Wide screens float it beside the name; narrow screens stack it
- * below the copy without changing the renderer or artwork.
+ * One Canvas 2D ribbon on desktop. Narrow or touch-first layouts omit it
+ * altogether, leaving the title and primary links in their natural flow.
  * ------------------------------------------------------------------ */
 .hero {
   /* The reel runs off the right margin. Without this the bleed would
@@ -1943,8 +1942,7 @@ html.mobile-menu-open body {
   }
 }
 
-/* A single ribbon, always present. The same projected geometry is framed to
-   the available space instead of exchanging it for a row of flat cards. */
+/* A single desktop ribbon, never exchanged for a row of flat cards. */
 .hero-reel__stage canvas {
   touch-action: none;
 }
@@ -1957,19 +1955,10 @@ html.mobile-menu-open body {
   .hero[data-reel='on'] .hero-deck { max-width: 27rem; margin-left: auto; }
   .hero-reel { width: 50%; right: 0; }
 }
-@media (max-width: 1023px) {
-  .hero { min-height: 0; }
-  .hero[data-reel='on'] .hero-body,
-  .hero[data-reel='on'] .hero-fold { pointer-events: auto; }
-  .hero-reel {
-    position: relative;
-    inset: auto;
-    width: min(100%, 36rem);
-    height: clamp(17rem, 54vw, 28rem);
-    align-self: center;
-    margin-top: 1rem;
-    flex-shrink: 0;
-  }
-  .hero-reel__stage { inset: 0 4%; }
-  .hero-fold { margin-top: 1rem; }
+.hero[data-reel='off'] {
+  min-height: 0;
 }
+.hero[data-reel='off'] .hero-fold {
+  margin-top: 1.5rem;
+}
+
