@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { featuredOrder, projectsData } from '../data/projects'
@@ -23,31 +23,6 @@ const reelItems = featuredOrder
     }
   })
   .filter(Boolean)
-
-// The reel needs a column of its own beside the name, and below 1280px there
-// is no such column — the statement is already using it. Narrow viewports get
-// the type-only hero they had before, and never pay for the WebGL or the
-// screenshots behind it.
-const REEL_QUERY = '(min-width: 1280px)'
-const PHONE_QUERY = '(max-width: 767px)'
-
-function subscribeToReelSpace(onChange) {
-  const query = window.matchMedia(REEL_QUERY)
-  query.addEventListener('change', onChange)
-  return () => query.removeEventListener('change', onChange)
-}
-
-const readReelSpace = () => window.matchMedia(REEL_QUERY).matches
-const readReelSpaceOnServer = () => false
-
-function subscribeToPhone(onChange) {
-  const query = window.matchMedia(PHONE_QUERY)
-  query.addEventListener('change', onChange)
-  return () => query.removeEventListener('change', onChange)
-}
-
-const readPhone = () => window.matchMedia(PHONE_QUERY).matches
-const readPhoneOnServer = () => false
 
 // Type-only hero. Every line arrives by sliding up out of its own clipped box —
 // the glyph edges stay sharp the whole way, so nothing fades in through grey.
@@ -137,20 +112,9 @@ export default function Hero() {
   const reduced = useReducedMotion()
   const navigate = useNavigate()
 
-  const hasReelSpace = useSyncExternalStore(
-    subscribeToReelSpace,
-    readReelSpace,
-    readReelSpaceOnServer,
-  )
-  const isPhone = useSyncExternalStore(subscribeToPhone, readPhone, readPhoneOnServer)
-  // A machine without WebGL2 gets the type-only hero back, whole, rather than
-  // a hero with a hole where the reel was meant to be.
-  const [reelFailed, setReelFailed] = useState(false)
   const [activeReel, setActiveReel] = useState(0)
-  const showReel = hasReelSpace && !reelFailed && reelItems.length > 0
   const active = reelItems[activeReel] ?? reelItems[0]
 
-  const onReelFailure = useCallback(() => setReelFailed(true), [])
   const onReelActive = useCallback((index) => {
     if (index >= 0) setActiveReel(index)
   }, [])
@@ -188,27 +152,10 @@ export default function Hero() {
     <motion.section
       ref={heroRef}
       id="top"
-      data-reel={showReel ? 'on' : 'off'}
+      data-reel="on"
       style={{ '--hero-name-y': nameShift, '--hero-deck-y': deckShift }}
       className="hero relative flex min-h-[72svh] flex-col justify-between px-10 pb-[clamp(2rem,4vh,3rem)] pt-[clamp(2rem,6vh,4rem)] max-md:min-h-0 max-md:px-5"
     >
-      {/* The reel sits under the type and bleeds off the right edge of the
-          sheet. It carries no information the page does not also state in
-          words — the work index below is the readable list — so it stays out
-          of the accessibility tree apart from its own readout link. */}
-      {showReel ? (
-        <div className="hero-reel">
-          <Suspense fallback={null}>
-            <HeroCarousel
-              items={reelItems}
-              onActiveChange={onReelActive}
-              onSelect={onReelSelect}
-              onFailure={onReelFailure}
-            />
-          </Suspense>
-        </div>
-      ) : null}
-
       <motion.div
         variants={group}
         initial="hidden"
@@ -223,13 +170,7 @@ export default function Hero() {
         
         </div>
 
-        {/* "Kolpakov" runs to roughly two-thirds of the container, so stacking
-            the statement under it left the whole right side of the viewport
-            empty. What fills that side now decides how these two sit: with the
-            reel running, the type keeps to its own column and the statement
-            stacks beneath the name; without it, the two pair off on a shared
-            baseline and the void becomes the gap between them. Both cases live
-            in `.hero-copy` in index.css, keyed on the section's `data-reel`. */}
+        {/* Keep the wordmark and copy in their own column beside the ribbon. */}
         <div className="hero-copy">
           <h1 className="hero-name m-0 font-serif text-[clamp(3.4rem,10.5vw,10.5rem)] font-normal leading-[0.84] tracking-[-0.035em]">
             {/* The space is a real text node between two block spans: invisible
@@ -251,8 +192,8 @@ export default function Hero() {
           </h1>
 
           <div className="hero-deck mt-8 max-w-[38rem] text-[clamp(1.05rem,1.6vw,1.35rem)] leading-[1.5] text-secondary max-md:mt-6">
-            <Line>Front-end developer &amp; web designer in Metro Vancouver.</Line>
-            <p className="mt-3 mb-0 text-base leading-relaxed">BCIT graduate working on client websites and interactive React apps, from the first layout through to launch.</p>
+            <Line>Web designer &amp; front-end developer from North Vancouver.</Line>
+            <p className="mt-3 mb-0 text-base leading-relaxed">I like figuring out how things should work, then making them work. Lately that’s meant making a client’s website easier to use on mobile and building an app for digging up records I’ve never heard.</p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <a href="#client-work" className="editorial-link editorial-link--primary">See client work <span aria-hidden="true">↓</span></a>
               <Link to="/resume" className="editorial-link">Résumé <span aria-hidden="true">↗</span></Link>
@@ -260,48 +201,13 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Under 1280px the ribbon has no column to bleed into, and the hero
-            fell back to type alone — the plates, which are the work, only
-            existed on desktop. The same items run here as a scroll-snap strip:
-            one native scroller, no WebGL, no drag physics, and the images are
-            the ones the work index below already ships. This also catches the
-            WebGL2 failure case at full width, where the alternative was a hero
-            with a hole in it. */}
-        {showReel || isPhone ? null : (
-          <div className="hero-strip -mr-10 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 pr-10 max-md:-mr-5 max-md:gap-3 max-md:pr-5">
-            {reelItems.map((item) => (
-              <Link
-                key={item.id}
-                to={`/project/${item.id}`}
-                className="block w-[min(62vw,17rem)] shrink-0 snap-start no-underline"
-              >
-                {/* `object-contain` on an ink ground, not `object-cover` on
-                    paper: these are white wordmarks with transparent grounds,
-                    so they reverse out of the plate the way the reel's do
-                    upstairs. Covered and unpainted, they were invisible. */}
-                <img
-                  src={item.image}
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                  className="hero-strip__plate aspect-[4/3] w-full object-contain p-6"
-                />
-                {/* Stacked, matching `.hero-reel__lines`. Spread across the
-                    plate on one line, the last cell sat a gap away from the
-                    next plate's first cell and the two captions read as one
-                    run-on row. */}
-                <span className={`mt-3 grid gap-1.5 ${labelClass}`}>
-                  <span className="truncate text-primary">{item.title}</span>
-                  <span>
-                    {item.year} / {item.kind}
-                  </span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        )}
       </motion.div>
+
+      <div className="hero-reel">
+        <Suspense fallback={null}>
+          <HeroCarousel items={reelItems} onActiveChange={onReelActive} onSelect={onReelSelect} />
+        </Suspense>
+      </div>
 
       <motion.div
         initial={{ opacity: 0 }}
@@ -309,7 +215,7 @@ export default function Hero() {
         transition={{ delay: 0.7, duration: 0.6 }}
         className="hero-fold mx-auto mt-[clamp(1.5rem,4vh,3rem)] flex w-full max-w-[1400px] items-baseline justify-between gap-x-8 gap-y-7 pt-5 max-[560px]:flex-col max-[560px]:items-start"
       >
-        {showReel ? (
+        {active && (
           /* The readout shares the closing strip's normal flow instead of the
              reel's viewport-relative overlay. Its own column is therefore
              reserved at every desktop width and can never cross the hero copy. */
@@ -327,8 +233,6 @@ export default function Hero() {
               <span>{active.kind}</span>
             </span>
           </Link>
-        ) : isPhone ? null : (
-          <p className={`hero-status m-0 ${labelClass}`} />
         )}
 
         {/* The featured links lead to two case studies; this jumps to the full index. */}
