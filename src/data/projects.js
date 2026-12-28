@@ -163,9 +163,13 @@ export const projectsData = {
     technologies: ['REACT', 'VITE', 'EXPRESS', 'TAILWIND CSS', 'GROQ', 'LM STUDIO', 'QWEN'],
     year: '2026',
     role: 'Product Designer & Frontend Developer',
-    image: councilImg1,
+    image: councilImg2,
+    imageAlt: "Council debate interface with personas, discussion and a verdict panel.",
     detailImage: councilImg2,
-    gallery: [councilImg1, councilImg2, councilImg3],
+    gallery: [
+      { src: councilImg3, title: 'Debate transcript and verdict', alt: 'Council interface showing a debate in progress.' },
+      { src: councilImg1, title: 'Council character artwork', alt: 'Illustrated Council personas sitting around a table.' },
+    ],
     details: [
       {
         label: 'Problem',
@@ -237,8 +241,13 @@ export const projectsData = {
     role: 'Product Designer & Frontend Developer',
     link: 'https://danielkolp.github.io/promptengine/',
     image: promptEngine1,
+    imageAlt: "Prompt Engine input form with colour-coded fields and the Refine action.",
+    imageCaption: "The input workflow keeps task, context and constraints separate before refinement.",
     detailImage: promptEngine2,
-    gallery: [promptEngine1, promptEngine2, promptEngine3],
+    gallery: [
+      { src: promptEngine2, title: 'Structured prompt fields', alt: 'Prompt Engine input workflow with colour-coded fields.' },
+      { src: promptEngine3, title: 'Refined prompt and breakdown', alt: 'Prompt Engine results showing a refined prompt and structured breakdown.' },
+    ],
     details: [
       {
         label: 'Intro',
@@ -393,9 +402,15 @@ export const projectsData = {
     year: '2025',
     role: 'Product Designer & Frontend Developer',
     link: 'https://danielkolp.github.io/crates/',
-    image: cratesImage,
+    image: cratesImg2,
+    imageAlt: "Crates swipe interface showing a track card, discovery filters and playback controls.",
+    imageCaption: "Swipe mode: preview, keep or skip a track without leaving the session.",
     detailImage: cratesDetailImage,
-    gallery: [cratesImg1, cratesImg2, cratesImg3],
+    gallery: [
+      { src: cratesImg1, title: 'Discovery results and player', alt: 'Crates track list with a player and track metadata.' },
+      { src: cratesImg3, title: 'Artwork-driven colour in swipe mode', alt: 'Crates swipe view with a pink gradient behind an album-art card.' },
+      { src: cratesImage, title: 'Wordmark and icon spacing study', alt: 'Crates icon and wordmark spacing diagram.' },
+    ],
     details: [
       {
         label: 'Problem',
