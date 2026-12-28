@@ -1,10 +1,21 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { featuredOrder, projectsData } from '../data/projects'
 
 const WarpText = lazy(() => import('./WarpText'))
 const HeroCarousel = lazy(() => import('./HeroCarousel'))
+
+// Keep the ribbon on desktop only, including when the viewport is resized.
+// Do not mount or download the renderer at all on touch-first devices.
+const reelQuery = '(min-width: 1024px) and (hover: hover) and (pointer: fine)'
+const subscribeToReel = (notify) => {
+  const query = window.matchMedia(reelQuery)
+  query.addEventListener('change', notify)
+  return () => query.removeEventListener('change', notify)
+}
+const getReelSnapshot = () => window.matchMedia(reelQuery).matches
+const getServerReelSnapshot = () => false
 
 // The reel's plates, in the front page's running order. The folio is the
 // project's position in that order rather than its id, so a plate up here and
@@ -111,6 +122,7 @@ export default function Hero() {
   const heroRef = useRef(null)
   const reduced = useReducedMotion()
   const navigate = useNavigate()
+  const showReel = useSyncExternalStore(subscribeToReel, getReelSnapshot, getServerReelSnapshot)
 
   const [activeReel, setActiveReel] = useState(0)
   const active = reelItems[activeReel] ?? reelItems[0]
@@ -152,7 +164,7 @@ export default function Hero() {
     <motion.section
       ref={heroRef}
       id="top"
-      data-reel="on"
+      data-reel={showReel ? 'on' : 'off'}
       style={{ '--hero-name-y': nameShift, '--hero-deck-y': deckShift }}
       className="hero relative flex min-h-[72svh] flex-col justify-between px-10 pb-[clamp(2rem,4vh,3rem)] pt-[clamp(2rem,6vh,4rem)] max-md:min-h-0 max-md:px-5"
     >
@@ -203,11 +215,13 @@ export default function Hero() {
 
       </motion.div>
 
-      <div className="hero-reel">
-        <Suspense fallback={null}>
-          <HeroCarousel items={reelItems} onActiveChange={onReelActive} onSelect={onReelSelect} />
-        </Suspense>
-      </div>
+      {showReel && (
+        <div className="hero-reel">
+          <Suspense fallback={null}>
+            <HeroCarousel items={reelItems} onActiveChange={onReelActive} onSelect={onReelSelect} />
+          </Suspense>
+        </div>
+      )}
 
       <motion.div
         initial={{ opacity: 0 }}
@@ -215,7 +229,7 @@ export default function Hero() {
         transition={{ delay: 0.7, duration: 0.6 }}
         className="hero-fold mx-auto mt-[clamp(1.5rem,4vh,3rem)] flex w-full max-w-[1400px] items-baseline justify-between gap-x-8 gap-y-7 pt-5 max-[560px]:flex-col max-[560px]:items-start"
       >
-        {active && (
+        {showReel && active && (
           /* The readout shares the closing strip's normal flow instead of the
              reel's viewport-relative overlay. Its own column is therefore
              reserved at every desktop width and can never cross the hero copy. */
