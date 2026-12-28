@@ -11,40 +11,24 @@ function ClientWork() {
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <div>
           <p className="editorial-kicker mb-3">Paid freelance work · Live website</p>
-          <h3 id="client-work-title" className="m-0 max-w-[19ch] font-serif text-[clamp(2rem,4.5vw,4rem)] font-normal leading-[1.06] tracking-[-0.035em]">The trial was there. Finding it was the problem.</h3>
-          <p className="mt-4 m-0 max-w-[50ch] text-secondary">A recent client already had a working software product. My job was to make its website explain it better, particularly on mobile.</p>
+          <h3 id="client-work-title" className="m-0 max-w-[19ch] font-serif text-[clamp(1.8rem,3.8vw,3.2rem)] font-normal leading-[1.06] tracking-[-0.035em]">Software website redesign.</h3>
         </div>
-        <dl className="m-0 grid gap-4 border-t border-line pt-4 lg:border-t-0 lg:pt-0">
-          {[
-            ['The problem', 'The product preview and trial action were difficult to find on smaller screens.'],
-            ['What changed', 'Moved the product preview and trial action higher up the mobile page, simplified the pricing presentation and revised the copy to match the sign-up flow.'],
-            ['What shipped', 'Published the revisions after working through client feedback, then checked the live layout on mobile and desktop.'],
-          ].map(([title, text]) => (
-            <div key={title} className="grid gap-1 border-b border-line pb-4 sm:grid-cols-[8rem_1fr] sm:gap-4">
-              <dt className="editorial-kicker">{title}</dt>
-              <dd className="m-0 text-secondary">{text}</dd>
-            </div>
-          ))}
-          <div><p className="m-0 text-sm text-muted">Client details are private, but I’m happy to walk through the decisions.</p></div>
-        </dl>
+        <div className="grid content-center gap-3">
+          <p className="m-0 max-w-[45ch] text-secondary">Reworked a client's software website to make the product preview, pricing and trial easier to find on mobile.</p>
+          <p className="m-0 text-sm text-muted">Client feedback · Production launch · Desktop and mobile QA</p>
+        </div>
       </div>
     </section>
   )
 }
 
 const featuredCopy = {
-  '02': {
-    intro: 'I wanted a way to find the records nobody was recommending to me. So I built one.',
-    proof: 'Keep or skip a track without fetching a fresh batch of results every time.',
-  },
-  '05': {
-    intro: 'Sometimes you know exactly what you want an AI to do, but not how to phrase it. Prompt Engine helps turn that idea into a structured prompt.',
-    proof: 'The app validates the model’s response before the interface tries to use it.',
-  },
+  '02': 'Discover obscure records, one swipe at a time.',
+  '05': 'Turn a rough idea into a structured prompt.',
 }
 
 function FeaturedCase({ project }) {
-  const copy = featuredCopy[project.id]
+  const caption = featuredCopy[project.id]
 
   return (
     <article className="grid content-start gap-4">
@@ -54,8 +38,7 @@ function FeaturedCase({ project }) {
       <div className="grid gap-2">
         <p className="editorial-kicker">{project.context} · {project.year}</p>
         <h3 className="m-0 font-serif text-[clamp(1.9rem,3.3vw,3.2rem)] font-normal leading-tight tracking-[-0.03em]">{project.title}</h3>
-        <p className="m-0 max-w-[48ch] text-secondary">{copy.intro}</p>
-        <p className="m-0 text-sm text-secondary">{copy.proof}</p>
+        <p className="m-0 max-w-[48ch] text-secondary">{caption}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <Link to={`/project/${project.id}`} className="editorial-link editorial-link--primary">Read case study <span aria-hidden="true">↗</span></Link>
           <a href={project.link} className="editorial-link">Try the demo <span aria-hidden="true">↗</span></a>
