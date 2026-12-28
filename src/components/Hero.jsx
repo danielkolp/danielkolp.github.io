@@ -205,9 +205,8 @@ export default function Hero() {
 
           <div className="hero-deck mt-8 max-w-[38rem] text-[clamp(1.05rem,1.6vw,1.35rem)] leading-[1.5] text-secondary max-md:mt-6">
             <Line>Web designer &amp; front-end developer from North Vancouver.</Line>
-            <p className="mt-3 mb-0 text-base leading-relaxed">I like figuring out how things should work, then making them work. Lately that’s meant making a client’s website easier to use on mobile and building an app for digging up records I’ve never heard.</p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <a href="#client-work" className="editorial-link editorial-link--primary">See client work <span aria-hidden="true">↓</span></a>
+              <a href="#work" className="editorial-link editorial-link--primary">Explore work <span aria-hidden="true">↓</span></a>
               <Link to="/resume" className="editorial-link">Résumé <span aria-hidden="true">↗</span></Link>
             </div>
           </div>
@@ -223,7 +222,7 @@ export default function Hero() {
         </div>
       )}
 
-      <motion.div
+      {showReel && <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.7, duration: 0.6 }}
@@ -256,7 +255,7 @@ export default function Hero() {
             &#8595;
           </span>
         </a>
-      </motion.div>
+      </motion.div>}
     </motion.section>
   )
 }
