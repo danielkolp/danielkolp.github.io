@@ -190,7 +190,7 @@ export default function Hero() {
       id="top"
       data-reel={showReel ? 'on' : 'off'}
       style={{ '--hero-name-y': nameShift, '--hero-deck-y': deckShift }}
-      className="hero relative flex min-h-[88svh] flex-col justify-between px-10 pb-[clamp(2.75rem,5vh,4.25rem)] pt-[clamp(3.5rem,11vh,7rem)] max-md:min-h-0 max-md:px-5"
+      className="hero relative flex min-h-[72svh] flex-col justify-between px-10 pb-[clamp(2rem,4vh,3rem)] pt-[clamp(2rem,6vh,4rem)] max-md:min-h-0 max-md:px-5"
     >
       {/* The reel sits under the type and bleeds off the right edge of the
           sheet. It carries no information the page does not also state in
@@ -213,7 +213,7 @@ export default function Hero() {
         variants={group}
         initial="hidden"
         animate="visible"
-        className="hero-body mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-between gap-[clamp(3rem,10vh,7rem)] max-md:flex-none max-md:justify-start max-md:gap-0"
+        className="hero-body mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-between gap-[clamp(2rem,5vh,4rem)] max-md:flex-none max-md:justify-start max-md:gap-0"
       >
         {/* The dateline. A masthead line is what tells you the thing you are
             looking at is a printed page rather than a screen, and it costs two
@@ -231,7 +231,7 @@ export default function Hero() {
             baseline and the void becomes the gap between them. Both cases live
             in `.hero-copy` in index.css, keyed on the section's `data-reel`. */}
         <div className="hero-copy">
-          <h1 className="hero-name m-0 font-serif text-[clamp(3.4rem,13vw,13.5rem)] font-normal leading-[0.84] tracking-[-0.035em]">
+          <h1 className="hero-name m-0 font-serif text-[clamp(3.4rem,10.5vw,10.5rem)] font-normal leading-[0.84] tracking-[-0.035em]">
             {/* The space is a real text node between two block spans: invisible
                 on screen, but it keeps textContent "Daniel Kolpakov" for
                 crawlers and copy-paste rather than one run-on word. */}
@@ -252,16 +252,11 @@ export default function Hero() {
 
           <div className="hero-deck mt-8 max-w-[38rem] text-[clamp(1.05rem,1.6vw,1.35rem)] leading-[1.5] text-secondary max-md:mt-6">
             <Line>Front-end developer &amp; web designer in Metro Vancouver.</Line>
-            <ul aria-label="Featured case studies" className="m-0 mt-5 grid list-none gap-3 p-0 text-base">
-              <li>
-                <Link to="/project/02" className="rounded-sm font-medium text-primary underline decoration-1 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">Crates case study</Link>
-                <span className="block text-sm text-secondary">React music discovery with API-backed filters and an in-app player.</span>
-              </li>
-              <li>
-                <Link to="/project/05" className="rounded-sm font-medium text-primary underline decoration-1 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">Prompt Engine case study</Link>
-                <span className="block text-sm text-secondary">A React tool for turning rough instructions into reusable prompts.</span>
-              </li>
-            </ul>
+            <p className="mt-3 mb-0 text-base leading-relaxed">BCIT graduate working on client websites and interactive React apps, from the first layout through to launch.</p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <a href="#client-work" className="editorial-link editorial-link--primary">See client work <span aria-hidden="true">↓</span></a>
+              <Link to="/resume" className="editorial-link">Résumé <span aria-hidden="true">↗</span></Link>
+            </div>
           </div>
         </div>
 
@@ -312,7 +307,7 @@ export default function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.7, duration: 0.6 }}
-        className="hero-fold mx-auto mt-[clamp(2.5rem,8vh,5rem)] flex w-full max-w-[1400px] items-baseline justify-between gap-x-8 gap-y-7 pt-5 max-[560px]:flex-col max-[560px]:items-start"
+        className="hero-fold mx-auto mt-[clamp(1.5rem,4vh,3rem)] flex w-full max-w-[1400px] items-baseline justify-between gap-x-8 gap-y-7 pt-5 max-[560px]:flex-col max-[560px]:items-start"
       >
         {showReel ? (
           /* The readout shares the closing strip's normal flow instead of the
