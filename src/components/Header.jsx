@@ -308,7 +308,7 @@ export default function Header() {
             Daniel Kolpakov
           </p>
           <p className="font-serif m-0 border-l border-line pl-5 font-mono text-[0.6rem] uppercase leading-[1.4] tracking-[0.18em] text-muted max-lg:hidden">
-            Builder of stuff and things
+            Web design & front-end
           </p>
         </div>
 
