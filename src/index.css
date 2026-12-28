@@ -1481,19 +1481,8 @@ html.mobile-menu-open body {
 /* ------------------------------------------------------------------ *
  * The project reel, and what it does to the type beside it.
  *
- * The reel is a WebGL ribbon (HeroCarousel) that runs the height of the
- * hero and bleeds off the right edge of the sheet. It only exists where
- * there is a column free for it — 1280px and up, on a machine that gave
- * us WebGL2 — and the section publishes that as `data-reel`, because it
- * decides how the name and the statement sit:
- *
- *   off — the two pair off on a shared baseline, the statement filling
- *         the right side of the sheet, as they did before the reel.
- *   on  — the type keeps to its own column and the statement stacks
- *         under the name, indented to the column's right edge.
- *
- * Both live here rather than as breakpoint utilities in the JSX, since
- * neither is a property of the viewport alone.
+ * One Canvas 2D ribbon on desktop. Narrow or touch-first layouts omit it
+ * altogether, leaving the title and primary links in their natural flow.
  * ------------------------------------------------------------------ */
 .hero {
   /* The reel runs off the right margin. Without this the bleed would
@@ -1505,28 +1494,6 @@ html.mobile-menu-open body {
 .hero-fold {
   position: relative;
   z-index: 1;
-}
-
-/* The reel's stand-in below 1280px. Scroll-snap does upstairs' drag physics
-   for free, so the only thing worth styling is the chrome: the scrollbar is
-   hidden because the plate running off the right gutter is the affordance,
-   and the strip keeps its own momentum on iOS. */
-.hero-strip {
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-}
-
-.hero-strip::-webkit-scrollbar {
-  display: none;
-}
-
-/* Same ground and hairline the reel gives its plates, for the same reason:
-   the wordmarks are white artwork, so the plate has to be ink in both themes
-   or there is nothing to reverse out of. */
-.hero-strip__plate {
-  background: rgb(var(--reel-plate));
-  border: 1px solid rgb(var(--reel-edge));
 }
 
 /* The type layer covers the reel's column at full width even though its
@@ -1618,20 +1585,6 @@ html.mobile-menu-open body {
 }
 
 @media (min-width: 1280px) {
-  .hero[data-reel='off'] .hero-copy {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 3rem;
-  }
-
-  .hero[data-reel='off'] .hero-deck {
-    flex-shrink: 0;
-    width: 28rem;
-    margin-top: 0;
-    margin-bottom: 0.55rem;
-  }
-
   .hero[data-reel='on'] .hero-copy {
     width: min(48%, 44rem);
   }
@@ -1988,3 +1941,24 @@ html.mobile-menu-open body {
     }
   }
 }
+
+/* A single desktop ribbon, never exchanged for a row of flat cards. */
+.hero-reel__stage canvas {
+  touch-action: none;
+}
+.hero-reel__stage:focus-visible {
+  outline: 1px solid rgb(var(--color-accent));
+  outline-offset: -4px;
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hero[data-reel='on'] .hero-copy { width: min(48%, 44rem); }
+  .hero[data-reel='on'] .hero-deck { max-width: 27rem; margin-left: auto; }
+  .hero-reel { width: 50%; right: 0; }
+}
+.hero[data-reel='off'] {
+  min-height: 0;
+}
+.hero[data-reel='off'] .hero-fold {
+  margin-top: 1.5rem;
+}
+
